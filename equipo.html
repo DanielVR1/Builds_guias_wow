@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Equipo y farmeo: Bitácora de Leveo</title>
+  <meta name="description" content="Mejores objetos por tramo de nivel y dónde farmear para las 9 clases de WoW: Forever.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="equipo" data-title="Equipo y farmeo" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="gear" aria-labelledby="gear-title">
+      <div class="sec-head">
+        <h1 id="gear-title" class="page-title">Equipo y farmeo, niveles <span id="gearRange">1–10</span></h1>
+        <p class="sec-note" id="gearFor"></p>
+      </div>
+      <div class="gear-grid">
+        <div>
+          <h2 class="sub">Mejores objetos del tramo</h2>
+          <ul class="items" id="items"></ul>
+          <h2 class="sub">Todos los tramos</h2>
+          <div class="gear-all" id="gearAll"></div>
+        </div>
+        <div>
+          <h2 class="sub">Prioridad de estadísticas</h2>
+          <ol class="stats" id="stats"></ol>
+          <h2 class="sub">Dónde farmear</h2>
+          <ul class="farm" id="farm"></ul>
+        </div>
+      </div>
+      <p class="fine">Objetos y fuentes según WoW Classic. Forever añade botín nuevo en sus mazmorras: compruébalo en el juego.</p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/equipo.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

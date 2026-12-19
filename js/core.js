@@ -1,0 +1,439 @@
+/*
+ * Núcleo común a todas las páginas: estado del personaje, cabecera, barra de personaje
+ * (clase, rama, facción, raza y nivel), consultas sobre los datos y avisos de cambio.
+ * Cada página registra su función de pintado con WF.core.onRender(fn).
+ */
+(function () {
+  "use strict";
+
+  var WF = window.WF;
+  var MAX = 60;
+
+  var ICONS = {
+    cls: { cazador: "classicon_hunter", paladin: "classicon_paladin" },
+    spec: { bm: "ability_hunter_beasttaming", mm: "ability_marksmanship", sv: "ability_hunter_swiftstrike",
+      holy: "spell_holy_holybolt", prot: "spell_holy_devotionaura", ret: "spell_holy_auraoflight" },
+    race: { humano: "achievement_character_human_male", enano: "achievement_character_dwarf_male",
+      elfo: "achievement_character_nightelf_male", orco: "achievement_character_orc_male",
+      trol: "achievement_character_troll_male", tauren: "achievement_character_tauren_male",
+      nomuerto: "achievement_character_undead_male", gnomo: "achievement_character_gnome_male",
+      sky_a: "spell_nature_invisibilitytotem", sky_h: "spell_nature_invisibilitytotem" },
+    faction: { horda: "inv_bannerpvp_01", alianza: "inv_bannerpvp_02" }
+  };
+
+  /* Orden de la pantalla de creación de personaje. */
+  var CLASS_ORDER = ["guerrero", "paladin", "cazador", "picaro", "sacerdote", "chaman", "mago", "brujo", "druida"];
+
+  var PAGES = [
+    { id: "plan", href: "index.html", name: "Plan", ico: "list-checks" },
+    { id: "mapa", href: "mapa.html", name: "Mapa", ico: "map" },
+    { id: "talentos", href: "talentos.html", name: "Talentos", ico: "network" },
+    { id: "habilidades", href: "habilidades.html", name: "Habilidades", ico: "book-open" },
+    { id: "mascotas", href: "mascotas.html", name: "Mascotas", ico: "paw-print", only: "cazador" },
+    { id: "profesiones", href: "profesiones.html", name: "Profesiones", ico: "hammer" },
+    { id: "equipo", href: "equipo.html", name: "Equipo", ico: "shield" },
+    { id: "mazmorras", href: "mazmorras.html", name: "Mazmorras", ico: "castle" },
+    { id: "clase", href: "clase.html", name: "Clase", ico: "scroll-text" }
+  ];
+
+  /* ---------- Utilidades ---------- */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("es-ES"); }
+  function clamp(n) { return Math.min(MAX, Math.max(1, n | 0)); }
+  function pct(lvl) { return ((lvl - 1) / (MAX - 1)) * 100; }
+  function icon(name, cls, alt) {
+    return '<img class="' + (cls || "ico") + '" src="' + WF.iconUrl(name) + '" alt="' + esc(alt || "") + '" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
+  }
+
+  var store = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ }
+    }
+  };
+
+  /* ---------- Estado ---------- */
+  /* Cada clase recuerda su rama, facción, raza y nivel: el Cazador y el Paladín son personajes distintos. */
+
+  function charOf(cls) {
+    var c = WF.classes[cls];
+    var saved = store.get("wf:char:" + cls, {});
+    return {
+      spec: saved.spec || c.defaultSpec,
+      faction: saved.faction || c.defaultChar.faction,
+      race: saved.race || c.defaultChar.race,
+      level: saved.level || 1
+    };
+  }
+
+  function racesFor(cls, faction) {
+    return WF.classes[cls].races.filter(function (r) { return WF.races[r].faction === faction; });
+  }
+
+  function normalize(s) {
+    var c = WF.classes[s.cls];
+    if (!c.specs[s.spec]) s.spec = c.defaultSpec;
+    if (!racesFor(s.cls, s.faction).length) s.faction = s.faction === "alianza" ? "horda" : "alianza";
+    if (racesFor(s.cls, s.faction).indexOf(s.race) === -1) s.race = racesFor(s.cls, s.faction)[0];
+    s.level = clamp(s.level);
+    return s;
+  }
+
+  function loadState() {
+    var q = new URLSearchParams(location.search);
+    var cls = q.get("clase") || store.get("wf:cls", "cazador");
+    if (!WF.classes[cls]) cls = "cazador";
+    var ch = charOf(cls);
+    return normalize({
+      cls: cls,
+      spec: q.get("rama") || ch.spec,
+      faction: q.get("faccion") || ch.faction,
+      race: q.get("raza") || ch.race,
+      level: parseInt(q.get("nivel"), 10) || ch.level
+    });
+  }
+
+  var state = loadState();
+  var renderers = [];
+
+  function query() {
+    return "?" + new URLSearchParams({ clase: state.cls, rama: state.spec, faccion: state.faction, raza: state.race, nivel: state.level }).toString();
+  }
+
+  function persist() {
+    store.set("wf:cls", state.cls);
+    store.set("wf:char:" + state.cls, { spec: state.spec, faction: state.faction, race: state.race, level: state.level });
+    try { history.replaceState(null, "", query() + location.hash); } catch (e) { /* file:// */ }
+    document.querySelectorAll("[data-page-link]").forEach(function (a) {
+      a.href = a.dataset.pageLink + query();
+    });
+  }
+
+  /* ---------- Consultas ---------- */
+
+  function cls() { return WF.classes[state.cls]; }
+  function spec() { return cls().specs[state.spec]; }
+  /* Iconos de clase y rama: los del Cazador y el Paladín están en ICONS; el resto los trae cada clase en sus datos. */
+  function clsIcon(k) { return WF.classes[k].icon || ICONS.cls[k]; }
+  function specIcon(k, c) {
+    var sp = WF.classes[c || state.cls].specs[k];
+    return (sp && sp.icon) || ICONS.spec[k];
+  }
+
+  /* Las clases sin lista propia de habilidades por nivel la sacan del instructor (WF.trainer):
+     [nombre, prioridad, facción, razas], un rango por línea. Los rangos de talento no entran;
+     la facción y las razas se filtran al consultar con spellsAt(). */
+  function deriveSpells() {
+    Object.keys(WF.classes).forEach(function (k) {
+      var c = WF.classes[k], tr = WF.trainer && WF.trainer[k];
+      if (c.spells || !tr) return;
+      var out = {};
+      tr.train.forEach(function (r) {
+        var inf = tr.info[r[1]], flag = r[4] || "";
+        if (inf.tal) return;
+        var name = inf.n + (r[2] > 1 ? " (rango " + r[2] + ")" : "") +
+          (flag === "m" ? " (misión)" : flag === "l" ? " (libro)" : "");
+        var fac = flag === "a" ? "alianza" : flag === "h" ? "horda" : "";
+        (out[r[0]] = out[r[0]] || []).push([name, inf.p, fac, inf.race || null]);
+      });
+      c.spells = out;
+      c.spellsFromTrainer = true;
+    });
+  }
+  deriveSpells();
+
+  /* Habilidades que aprende tu personaje a un nivel: sin las de la otra facción ni las raciales de otras razas. */
+  function spellsAt(lvl) {
+    var list = cls().spells[lvl];
+    if (!list) return null;
+    list = list.filter(function (x) {
+      return (!x[2] || x[2] === state.faction) && (!x[3] || x[3].indexOf(state.race) !== -1);
+    });
+    return list.length ? list : null;
+  }
+
+  function segmentFor(lvl) {
+    if (lvl >= 30) return WF.routes.shared.filter(function (s) { return lvl >= s.from && lvl <= s.to; }).pop();
+    var list = WF.routes[state.faction].filter(function (s) {
+      return lvl >= s.from && lvl <= s.to && (!s.races || s.races.indexOf(state.race) !== -1);
+    });
+    list.sort(function (a, b) { return ((b.races ? 1 : 0) - (a.races ? 1 : 0)) || b.from - a.from; });
+    return list[0];
+  }
+  function segments() {
+    return WF.routes[state.faction].filter(function (s) {
+      return !s.races || s.races.indexOf(state.race) !== -1;
+    }).concat(WF.routes.shared);
+  }
+  function hubOf(seg) { return seg.hub || (seg.hubs && seg.hubs[state.faction]) || ""; }
+
+  function talentFor(lvl) {
+    return spec().talents.filter(function (t) { return lvl >= t[0] && lvl <= t[1]; })[0];
+  }
+  function rankAt(t, lvl) {
+    var p = t[3].split("/");
+    return (+p[0] - (t[1] - lvl)) + "/" + p[1];
+  }
+  function nextTrainLevel(lvl) {
+    for (var l = lvl + 1; l <= MAX; l++) if (spellsAt(l)) return l;
+    return null;
+  }
+  function dungeonVisible(d) { return d.side === "ambas" || d.side === state.faction; }
+  function bracket(list, lvl) {
+    for (var i = 0; i < list.length; i++) if (lvl >= list[i].from && lvl < list[i].to) return list[i];
+    return list[list.length - 1];
+  }
+  function inRange(list, lvl) {
+    return list.filter(function (x) { return lvl >= x.from && lvl <= x.to; })[0] || list[list.length - 1];
+  }
+  /* Objetos del tramo que valen para tu rama y tu facción. */
+  function gearFor(lvl) {
+    var b = bracket(cls().gear, lvl);
+    return {
+      from: b.from, to: b.to,
+      items: b.items.filter(function (it) {
+        return (!it.specs || it.specs.indexOf(state.spec) !== -1) && (!it.faction || it.faction === state.faction);
+      })
+    };
+  }
+
+  /* ---------- Cabecera y barra de personaje ---------- */
+
+  function buildShell() {
+    var page = document.body.dataset.page;
+    var host = $("shell");
+    host.innerHTML =
+      '<a class="skip" href="#main">Saltar al contenido</a>' +
+      '<header class="topbar"><div class="topbar-in">' +
+        '<a class="brand" data-page-link="index.html" href="index.html">' +
+          '<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L28 16 L16 30 L4 16Z"/><path d="M16 8 L22 16 L16 24 L10 16Z" class="inner"/></svg>' +
+          '<span class="brand-name">Bitácora de Leveo</span><span class="brand-sub">WoW: Forever</span></a>' +
+        '<nav class="topnav" aria-label="Páginas">' + PAGES.map(function (p) {
+          return '<a data-page-link="' + p.href + '" href="' + p.href + '"' + (p.only ? ' data-only="' + p.only + '"' : "") + (p.id === page ? ' aria-current="page"' : "") + '><i data-lucide="' + p.ico + '" aria-hidden="true"></i><span>' + p.name + "</span></a>";
+        }).join("") + "</nav>" +
+      "</div></header>" +
+      '<div class="charbar"><div class="charbar-in">' +
+        '<div class="cb-group cb-compact cb-classes" role="radiogroup" aria-label="Clase" id="cbClass"></div>' +
+        '<div class="cb-group cb-compact cb-specs" role="radiogroup" aria-label="Rama" id="cbSpec"></div>' +
+        '<div class="cb-group cb-compact" role="radiogroup" aria-label="Facción" id="cbFaction"></div>' +
+        '<div class="cb-race" id="cbRaceBox">' +
+          '<button type="button" class="cb-race-btn" id="cbRace" aria-haspopup="listbox" aria-expanded="false" aria-controls="cbRaceList"></button>' +
+          '<ul class="cb-race-list" id="cbRaceList" role="listbox" aria-label="Raza" tabindex="-1" hidden></ul>' +
+        "</div>" +
+        '<div class="cb-level">' +
+          '<button type="button" class="lv-btn" id="cbPrev" aria-label="Nivel anterior"><i data-lucide="minus" aria-hidden="true">−</i></button>' +
+          '<label class="lv-box" for="cbLevel"><span>Nivel</span><b id="cbLvl">1</b></label>' +
+          '<button type="button" class="lv-btn" id="cbNext" aria-label="Nivel siguiente"><i data-lucide="plus" aria-hidden="true">+</i></button>' +
+          '<span class="lv-sep" aria-hidden="true"></span>' +
+          '<input type="range" id="cbLevel" min="1" max="' + MAX + '" step="1" aria-label="Nivel del personaje (1 a ' + MAX + ')">' +
+        "</div>" +
+      "</div></div>" +
+      '<details class="news" id="news"><summary><i data-lucide="sparkles" aria-hidden="true"></i>Últimos cambios de Blizzard para tu clase</summary><ul id="newsList"></ul></details>';
+    bindShell();
+  }
+
+  function renderShell() {
+    var c = cls();
+    document.body.dataset.class = state.cls;
+    /* Páginas de una sola clase (Mascotas): fuera del menú para las demás clases, también estando en ella,
+       para que el menú no cambie de ancho al pasar de una página a otra. */
+    document.querySelectorAll(".topnav [data-only]").forEach(function (a) {
+      a.hidden = a.dataset.only !== state.cls;
+    });
+    $("cbClass").innerHTML = CLASS_ORDER.filter(function (k) { return WF.classes[k]; }).map(function (k) {
+      return '<button type="button" role="radio" class="cb-btn cls-' + k + '" data-cls="' + k + '" aria-checked="' + (k === state.cls) + '" title="' + esc(WF.classes[k].name) + '" aria-label="' + esc(WF.classes[k].name) + '">' +
+        icon(clsIcon(k)) + "<span>" + esc(WF.classes[k].name) + "</span></button>";
+    }).join("");
+    $("cbSpec").innerHTML = Object.keys(c.specs).map(function (k) {
+      var sp = c.specs[k];
+      return '<button type="button" role="radio" class="cb-btn" data-spec="' + k + '" aria-checked="' + (k === state.spec) + '" title="' + esc(sp.name + ": " + sp.summary) + '" aria-label="' + esc(sp.name) + '">' +
+        icon(specIcon(k)) + "<span>" + esc(sp.name) + "</span></button>";
+    }).join("");
+    $("cbFaction").innerHTML = ["alianza", "horda"].map(function (f) {
+      var ok = racesFor(state.cls, f).length > 0;
+      return '<button type="button" role="radio" class="cb-btn fac-' + f + '" data-faction="' + f + '" aria-checked="' + (f === state.faction) + '" title="' + WF.factions[f].name + (ok ? "" : ": tu clase no puede ser de esta facción") + '" aria-label="' + WF.factions[f].name + '"' + (ok ? "" : " disabled") + ">" +
+        icon(ICONS.faction[f]) + "<span>" + WF.factions[f].name + "</span></button>";
+    }).join("");
+    $("cbRace").innerHTML = '<span class="cb-race-cur">' + icon(ICONS.race[state.race]) + "<span>" + esc(WF.races[state.race].name) + "</span></span>" +
+      '<svg class="cb-race-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>';
+    $("cbRace").setAttribute("aria-label", "Raza: " + WF.races[state.race].name);
+    $("cbRaceList").innerHTML = racesFor(state.cls, state.faction).map(function (r) {
+      return '<li role="option" id="race-' + r + '" data-race="' + r + '" aria-selected="' + (r === state.race) + '">' +
+        icon(ICONS.race[r]) + '<span class="ro-name">' + esc(WF.races[r].name) + '</span><span class="ro-start">' + esc(WF.races[r].start) + "</span>" +
+        '<svg class="ro-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></li>';
+    }).join("");
+    closeRaceList(false);
+    $("cbLvl").textContent = state.level;
+    $("cbLevel").value = state.level;
+    $("cbLevel").style.setProperty("--p", (state.level - 1) / (MAX - 1));
+    $("cbLevel").setAttribute("aria-valuetext", "Nivel " + state.level);
+    $("cbPrev").disabled = state.level <= 1;
+    $("cbNext").disabled = state.level >= MAX;
+    var news = WF.news.filter(function (n) { return !n.cls || n.cls === state.cls; });
+    $("newsList").innerHTML = news.map(function (n) { return "<li><b>" + esc(n.date) + "</b> " + esc(n.text) + "</li>"; }).join("");
+    $("news").hidden = !news.length;
+    document.title = (document.body.dataset.title || "Bitácora de Leveo") + ": " + c.name + " " + spec().name + ", nivel " + state.level;
+  }
+
+  function bindShell() {
+    $("cbClass").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cls]");
+      if (!b || b.dataset.cls === state.cls) return;
+      persist();
+      var ch = charOf(b.dataset.cls);
+      state.cls = b.dataset.cls;
+      state.spec = ch.spec; state.faction = ch.faction; state.race = ch.race; state.level = ch.level;
+      normalize(state);
+      render(false);
+    });
+    $("cbSpec").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-spec]");
+      if (b && b.dataset.spec !== state.spec) { state.spec = b.dataset.spec; render(false); }
+    });
+    $("cbFaction").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-faction]");
+      if (!b || b.disabled || b.dataset.faction === state.faction) return;
+      state.faction = b.dataset.faction;
+      state.race = "";
+      normalize(state);
+      render(false);
+    });
+    bindRaceList();
+    $("cbPrev").addEventListener("click", function () { setLevel(state.level - 1); });
+    $("cbNext").addEventListener("click", function () { setLevel(state.level + 1); });
+    $("cbLevel").addEventListener("input", function (e) { setLevel(parseInt(e.target.value, 10)); });
+
+    /* Flechas dentro de los grupos de botones de radio. */
+    document.querySelectorAll('.charbar [role="radiogroup"]').forEach(function (g) {
+      g.addEventListener("keydown", function (e) {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key) === -1) return;
+        var items = Array.prototype.filter.call(g.querySelectorAll('[role="radio"]'), function (x) { return !x.disabled; });
+        var i = items.indexOf(document.activeElement);
+        if (i === -1) return;
+        e.preventDefault();
+        var key = items[(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + items.length) % items.length].dataset;
+        var sel = key.cls ? '[data-cls="' + key.cls + '"]' : key.spec ? '[data-spec="' + key.spec + '"]' : '[data-faction="' + key.faction + '"]';
+        g.querySelector(sel).click();
+        var again = g.querySelector(sel);
+        if (again) again.focus();
+      });
+    });
+  }
+
+  /* ---------- Desplegable de raza ----------
+     Lista propia (patrón «listbox» de ARIA) en lugar de <select>: la lista nativa la pinta el sistema
+     y no se puede igualar al resto de la barra. El foco se queda en la lista y la opción activa
+     se marca con aria-activedescendant. */
+  function raceOptions() { return Array.prototype.slice.call($("cbRaceList").querySelectorAll('[role="option"]')); }
+
+  function setActiveRace(li) {
+    raceOptions().forEach(function (o) { o.classList.toggle("is-active", o === li); });
+    if (!li) return;
+    $("cbRaceList").setAttribute("aria-activedescendant", li.id);
+    li.scrollIntoView({ block: "nearest" });
+  }
+
+  function openRaceList() {
+    var list = $("cbRaceList");
+    list.hidden = false;
+    $("cbRace").setAttribute("aria-expanded", "true");
+    setActiveRace(list.querySelector('[aria-selected="true"]') || raceOptions()[0]);
+    list.focus();
+  }
+
+  function closeRaceList(focusBtn) {
+    var list = $("cbRaceList");
+    if (!list || list.hidden) return;
+    list.hidden = true;
+    list.removeAttribute("aria-activedescendant");
+    $("cbRace").setAttribute("aria-expanded", "false");
+    if (focusBtn) $("cbRace").focus();
+  }
+
+  function pickRace(li) {
+    if (!li) return;
+    var r = li.dataset.race;
+    closeRaceList(true);
+    if (r !== state.race) { state.race = r; render(false); $("cbRace").focus(); }
+  }
+
+  function bindRaceList() {
+    var btn = $("cbRace"), list = $("cbRaceList");
+    btn.addEventListener("click", function () { if (list.hidden) openRaceList(); else closeRaceList(true); });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openRaceList(); }
+    });
+    list.addEventListener("click", function (e) { pickRace(e.target.closest('[role="option"]')); });
+    list.addEventListener("mousemove", function (e) {
+      var li = e.target.closest('[role="option"]');
+      if (li && !li.classList.contains("is-active")) setActiveRace(li);
+    });
+    list.addEventListener("keydown", function (e) {
+      var opts = raceOptions(), cur = list.querySelector(".is-active"), i = opts.indexOf(cur);
+      if (e.key === "ArrowDown") { e.preventDefault(); setActiveRace(opts[Math.min(i + 1, opts.length - 1)]); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActiveRace(opts[Math.max(i - 1, 0)]); }
+      else if (e.key === "Home") { e.preventDefault(); setActiveRace(opts[0]); }
+      else if (e.key === "End") { e.preventDefault(); setActiveRace(opts[opts.length - 1]); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickRace(cur); }
+      else if (e.key === "Escape") { e.preventDefault(); closeRaceList(true); }
+      else if (e.key === "Tab") closeRaceList(false);
+      else if (e.key.length === 1) {
+        /* Teclear una letra salta a la siguiente raza que empieza por ella. */
+        var k = e.key.toLowerCase(), n = opts.length;
+        for (var j = 1; j <= n; j++) {
+          var o = opts[(i + j) % n];
+          if (o.querySelector(".ro-name").textContent.toLowerCase().indexOf(k) === 0) { setActiveRace(o); break; }
+        }
+      }
+    });
+    list.addEventListener("focusout", function (e) {
+      if (!$("cbRaceBox").contains(e.relatedTarget)) closeRaceList(false);
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (!$("cbRaceBox").contains(e.target)) closeRaceList(false);
+    });
+  }
+
+  /* ---------- Ciclo de pintado ---------- */
+
+  function render(animate) {
+    renderShell();
+    renderers.forEach(function (fn) { fn(state, animate); });
+    persist();
+    drawIcons();
+  }
+
+  /* Iconos de interfaz (Lucide): cambia cada <i data-lucide="nombre"> por su SVG. Sin conexión, se quedan vacíos. */
+  function drawIcons() {
+    if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
+  }
+
+  function setLevel(l) {
+    l = clamp(l);
+    if (l === state.level) return;
+    state.level = l;
+    render(true);
+  }
+
+  WF.core = {
+    MAX: MAX, ICONS: ICONS, PAGES: PAGES,
+    get state() { return state; },
+    store: store, esc: esc, fmt: fmt, pct: pct, icon: icon, $: $,
+    cls: cls, spec: spec, racesFor: racesFor, clsIcon: clsIcon, specIcon: specIcon,
+    segmentFor: segmentFor, segments: segments, hubOf: hubOf,
+    talentFor: talentFor, rankAt: rankAt, nextTrainLevel: nextTrainLevel, spellsAt: spellsAt,
+    dungeonVisible: dungeonVisible, bracket: bracket, inRange: inRange, gearFor: gearFor,
+    query: query, setLevel: setLevel, drawIcons: drawIcons,
+    setSpec: function (s) { if (cls().specs[s]) { state.spec = s; render(false); } },
+    onRender: function (fn) { renderers.push(fn); },
+    start: function () { buildShell(); render(false); }
+  };
+})();

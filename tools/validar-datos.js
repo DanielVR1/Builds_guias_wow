@@ -1,0 +1,186 @@
+/*
+ * Comprueba que los datos de clase son coherentes. Uso, desde la carpeta del proyecto:
+ *   node tools/validar-datos.js            todas las clases
+ *   node tools/validar-datos.js brujo      solo una
+ * Revisa razas, árboles (celdas, flechas de requisito), repartos de cada rama nivel a nivel
+ * (puntos por fila, requisitos, rangos máximos, del 10 al 60 sin huecos), equipo e instructor.
+ * Sin clase indicada revisa también las profesiones: rutas sin huecos, lista de la compra igual a la suma
+ * de materiales, instructores, objetos @{…} con su traducción y recomendaciones por clase.
+ * Sale con código 1 si hay errores; los avisos no cuentan como error.
+ */
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const root = path.join(__dirname, ".."), only = process.argv[2];
+const ctx = { window: {}, console };
+ctx.window.WF = {}; ctx.WF = ctx.window.WF;
+vm.createContext(ctx);
+const files = ["world.js", "classes.js", "talents.js", "spells.js"].map(f => "js/data/" + f)
+  .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/professions.js", "js/data/prof-rutas.js"]);
+for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
+const WF = ctx.WF;
+let errors = 0, warns = 0;
+const err = (c, m) => { errors++; console.log("ERROR [" + c + "] " + m); };
+const warn = (c, m) => { warns++; console.log("aviso [" + c + "] " + m); };
+
+for (const k of Object.keys(WF.classes)) {
+  if (only && k !== only) continue;
+  const c = WF.classes[k], trees = WF.talentTrees[k], tr = WF.trainer[k];
+  if (!trees) { err(k, "sin árboles"); continue; }
+  if (!tr) err(k, "sin datos de instructor");
+  c.races.forEach(r => { if (!WF.races[r]) err(k, "raza desconocida " + r); });
+  if (c.races.indexOf(c.defaultChar.race) === -1) err(k, "raza por defecto fuera de la lista");
+  if (WF.races[c.defaultChar.race] && WF.races[c.defaultChar.race].faction !== c.defaultChar.faction) err(k, "facción por defecto no cuadra");
+  if (!c.specs[c.defaultSpec]) err(k, "rama por defecto");
+  if (!c.talentSource) err(k, "falta talentSource (fuente de los árboles)");
+  // Árboles
+  const byName = {}, byId = {};
+  trees.forEach((t, ti) => {
+    const cells = {};
+    t.talents.forEach(x => {
+      if (byId[x.id]) err(k, "id repetido " + x.id);
+      byId[x.id] = { t: x, ti };
+      if (byName[x.n]) err(k, "nombre repetido " + x.n);
+      byName[x.n] = { t: x, ti };
+      if (x.r < 0 || x.r > 6 || x.c < 0 || x.c > 3) err(k, "posición fuera " + x.n);
+      const cell = x.r + ":" + x.c;
+      if (cells[cell]) err(k, t.name + ": celda ocupada " + cell + " por " + cells[cell] + " y " + x.n);
+      cells[cell] = x.n;
+      if (!x.i || !x.d || !x.en || !x.max) err(k, "faltan campos en " + x.n);
+    });
+    t.talents.forEach(x => {
+      if (!x.req) return;
+      const rq = t.talents.filter(y => y.id === x.req)[0];
+      if (!rq) { err(k, "requisito fuera del árbol " + x.n); return; }
+      if (rq.r === x.r) { if (Math.abs(rq.c - x.c) < 1) err(k, "flecha horizontal rara " + x.n); }
+      else if (rq.c !== x.c || rq.r > x.r) err(k, "flecha " + rq.n + " -> " + x.n + " no es vertical hacia abajo");
+      else for (let r = rq.r + 1; r < x.r; r++) if (cells[r + ":" + x.c]) warn(k, "la flecha " + rq.n + " -> " + x.n + " cruza " + cells[r + ":" + x.c]);
+    });
+    const pts = t.talents.reduce((a, x) => a + x.max, 0);
+    if (pts < 31) warn(k, t.name + " solo suma " + pts + " puntos");
+  });
+  // Ramas
+  for (const sk of Object.keys(c.specs)) {
+    const sp = c.specs[sk];
+    if (!trees[sp.tree]) err(k, sk + ": árbol " + sp.tree);
+    ["name", "summary", "intro", "keys", "talents", "keyTalents", "flexTalents", "stats", "route", "tips"].forEach(f => { if (!sp[f]) err(k, sk + ": falta " + f); });
+    if (!sp.source || !sp.source.n || !sp.source.d) err(k, sk + ": falta source (fuente y fecha del reparto)");
+    if (!sp.icon && !["bm", "mm", "sv", "holy", "prot", "ret"].includes(sk)) err(k, sk + ": falta icon");
+    const ranks = {}, spent = [0, 0, 0];
+    let lvl = 10;
+    sp.talents.forEach(row => {
+      const [from, to, name, xy, treeName] = row;
+      if (from !== lvl) err(k, sk + ": hueco o solape en " + from + " (" + name + "), esperaba " + lvl);
+      lvl = to + 1;
+      const f = byName[name];
+      if (!f) { err(k, sk + ": talento desconocido " + name); return; }
+      if (trees[f.ti].name !== treeName) err(k, sk + ": " + name + " no está en " + treeName);
+      const [x, y] = xy.split("/").map(Number);
+      if (y !== f.t.max) err(k, sk + ": " + name + " máximo " + y + " ≠ " + f.t.max);
+      for (let l = from; l <= to; l++) {
+        const have = ranks[f.t.id] || 0;
+        if (spent[f.ti] < f.t.r * 5) err(k, sk + ": nivel " + l + " " + name + " pide " + f.t.r * 5 + " puntos y hay " + spent[f.ti]);
+        if (f.t.req) { const rq = byId[f.t.req].t; if ((ranks[rq.id] || 0) < rq.max) err(k, sk + ": nivel " + l + " " + name + " sin " + rq.n + " al máximo"); }
+        if (have >= f.t.max) err(k, sk + ": " + name + " pasa del máximo en " + l);
+        ranks[f.t.id] = have + 1; spent[f.ti]++;
+      }
+      if (ranks[f.t.id] !== x) err(k, sk + ": " + name + " acaba en " + ranks[f.t.id] + " y dice " + x);
+    });
+    if (lvl !== 61) err(k, sk + ": el reparto acaba en " + (lvl - 1));
+    sp.keyTalents.forEach(kt => { if (!trees.some(t => t.name === kt.tree)) err(k, sk + ": keyTalent árbol " + kt.tree); });
+    sp.keys.forEach(n => { if (!byName[n]) warn(k, sk + ": clave " + n + " no es talento"); });
+    console.log("  " + k + "/" + sk + ": " + spent.join("/"));
+  }
+  // Equipo
+  let g = 1;
+  c.gear.forEach(b => { if (b.from !== g && b.from !== g - 1) warn(k, "equipo empieza en " + b.from); g = b.to; b.items.forEach(it => {
+    if (it.specs) it.specs.forEach(s => { if (!c.specs[s]) err(k, "equipo rama " + s); });
+    ["n", "s", "src", "note"].forEach(f => { if (!it[f]) err(k, "equipo: falta " + f + " en " + (it.n || "?")); });
+    if (it.q && !["c", "u", "r", "e"].includes(it.q)) err(k, "equipo: calidad " + it.q + " en " + it.n);
+    if (it.faction && !WF.factions[it.faction]) err(k, "equipo: facción " + it.faction);
+  }); });
+  if (g !== 60) err(k, "equipo acaba en " + g);
+  // Instructor
+  if (tr) {
+    let prev = 0;
+    tr.train.forEach(r => {
+      if (!tr.info[r[1]]) err(k, "instructor: clave " + r[1]);
+      if (r[0] < prev) err(k, "instructor desordenado en " + r[0] + " " + r[1]);
+      prev = r[0];
+      if (r[4] && !["t", "l", "m", "a", "h", "x"].includes(r[4])) err(k, "marca " + r[4]);
+      if (r[3] && !/^(\d+g)?(\d+s)?(\d+c)?$/.test(r[3])) err(k, "coste " + r[3]);
+    });
+    const used = new Set(tr.train.map(r => r[1]));
+    for (const key of Object.keys(tr.info)) {
+      const inf = tr.info[key];
+      if (!used.has(key)) warn(k, "info sin uso " + key);
+      if (inf.tal && !byName[inf.tal]) err(k, "instructor: talento " + inf.tal);
+      if (!inf.tal && !inf.d) err(k, "instructor: sin descripción " + key);
+      if (!["clave", "util", "opcional"].includes(inf.p)) err(k, "prio " + key);
+      if (inf.sp) Object.keys(inf.sp).forEach(s => { if (!c.specs[s]) err(k, "sp rama " + s); });
+      if (inf.race) inf.race.forEach(r => { if (!WF.races[r]) err(k, "raza " + r); });
+    }
+  }
+}
+// Profesiones
+if (!only) {
+  const P = WF.profs, R = WF.profRoutes, IT = WF.profItems, RECIPE = /^(Recipe|Plans|Pattern|Schematic|Formula|Manual): /;
+  const used = new Set();
+  const ref = (p, n) => { used.add(n); if (!IT[n]) err(p, "objeto sin traducción en WF.profItems: " + n); };
+  const scan = (p, x) => {
+    if (typeof x === "string") {
+      (x.match(/@\{[^}|]+/g) || []).forEach(m => ref(p, m.slice(2)));
+      if (/@\{/.test(x.replace(/@\{[^}]+\}/g, ""))) err(p, "referencia @{…} sin cerrar: " + x);
+    } else if (x && typeof x === "object") Object.values(x).forEach(y => scan(p, y));
+  };
+  scan("profesiones", P);
+  P.camp.combos.forEach(c => c[1].forEach(n => ref("acampada", n)));
+  if (P.order.length !== Object.keys(P.list).length) err("profesiones", "order y list no coinciden");
+  const known = (p, k) => { if (!P.list[k]) err(p, "profesión desconocida " + k); };
+  P.order.forEach(k => {
+    const p = P.list[k], r = R[k];
+    if (!p) { err(k, "sin ficha"); return; }
+    if (!r) { err(k, "sin datos en WF.profRoutes"); return; }
+    if (!P.ranks[p.ranks || p.type]) err(k, "sin rangos");
+    ["n", "en", "i", "type", "summary", "who", "pair", "end", "changes", "camp", "tips"].forEach(f => { if (!p[f]) err(k, "falta " + f); });
+    p.camp.forEach(c => ref(k, c[0]));
+    (p.buy || []).forEach(b => { ref(k, b[0]); if (b.length < 5) err(k, "receta de compra incompleta " + b[0]); });
+    (p.tables || []).forEach(t => t.rows.forEach(x => { if (x.length !== t.cols.length) err(k, "tabla «" + t.t + "»: fila con " + x.length + " celdas: " + x[0]); }));
+    if (!r.steps && !p.route) err(k, "sin ruta");
+    let at = 1;
+    (p.route || []).forEach(z => { if (z[0] !== at) err(k, "zonas: hueco en " + z[0]); at = z[1]; if (!(z[2] || z[4]) || !(z[3] || z[4])) err(k, "zonas: una facción sin zona en " + z[0]); });
+    if (p.route && at !== 300) err(k, "zonas: acaba en " + at);
+    if (r.steps) {
+      const made = new Set(r.steps.map(s => s[3])), sum = {}, shop = {};
+      at = 1;
+      r.steps.forEach(s => {
+        if (s[0] > at || s[1] <= s[0]) err(k, "ruta: hueco o tramo vacío en " + s[0] + " (" + s[3] + ")");
+        at = Math.max(at, s[1]);
+        ref(k, s[3]); scan(k, s[5]);
+        s[4].forEach(m => { ref(k, m[1]); if (!made.has(m[1])) sum[m[1]] = (sum[m[1]] || 0) + m[0]; });
+        if (s[6] && (s[6][0] >= s[6][1] || s[6][1] < s[1])) err(k, "ruta: verde y gris no cuadran en " + s[3]);
+      });
+      if (at !== 300) err(k, "ruta: acaba en " + at);
+      r.shop.forEach(x => { ref(k, x[0]); shop[x[0]] = x[1]; if (!["v", "s"].includes(x[2])) err(k, "compra: origen " + x[2]); });
+      Object.keys(sum).forEach(n => { if (sum[n] !== shop[n]) err(k, "compra: " + n + " suma " + sum[n] + " y la lista dice " + shop[n]); });
+      Object.keys(shop).forEach(n => { if (RECIPE.test(n) && !(p.buy || []).some(b => b[0] === n)) err(k, "receta de la ruta sin ficha de compra: " + n); });
+    }
+    r.trainers.forEach(g => g[1].forEach(t => {
+      if (!["a", "h", "b"].includes(t[1])) err(k, "instructor " + t[0] + ": facción " + t[1]);
+      if (!t[2] || !/^\d+(\.\d+)?, \d+(\.\d+)?$/.test(t[3])) err(k, "instructor " + t[0] + ": lugar o coordenadas «" + t[3] + "»");
+    }));
+    ["a", "h"].forEach(f => r.trainers.forEach(g => { if (!/aprendiz$/.test(g[0]) && !g[1].some(t => t[1] === f || t[1] === "b")) err(k, "sin instructor de " + g[0] + " para la facción " + f); }));
+  });
+  Object.keys(WF.classes).forEach(c => {
+    const x = P.classes[c];
+    if (!x) { err("profesiones", "sin recomendación para " + c); return; }
+    const perSpec = !Array.isArray(x.end);
+    x.level.concat(perSpec ? [].concat(...Object.values(x.end)) : x.end).forEach(k => known(c, k));
+    if (perSpec) Object.keys(WF.classes[c].specs).forEach(s => { if (!x.end[s] || !x.endWhy[s]) err(c, "profesiones: falta la rama " + s); });
+  });
+  P.tier.forEach(t => known("clasificación", t[1]));
+  P.pairs.forEach(t => t[0].forEach(k => known("parejas", k)));
+  P.favor.vendors.forEach(t => known("favor", t[0]));
+  Object.keys(IT).forEach(n => { if (!used.has(n)) warn("profesiones", "objeto sin uso " + n); if (!IT[n][0] || !IT[n][1]) err("profesiones", "objeto incompleto " + n); });
+  console.log("  profesiones: " + P.order.length + " fichas, " + Object.keys(IT).length + " objetos");
+}
+console.log(errors + " errores, " + warns + " avisos");
+process.exit(errors ? 1 : 0);

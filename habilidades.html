@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Habilidades: Bitácora de Leveo</title>
+  <meta name="description" content="Qué habilidades comprar al instructor en cada nivel con cualquiera de las 9 clases de WoW: Forever, con icono, coste y prioridad.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="habilidades" data-title="Habilidades" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="skills" aria-labelledby="sk-title">
+      <div class="sec-head">
+        <h1 id="sk-title" class="page-title">Habilidades del <span id="skClass"></span></h1>
+        <p class="sec-note">Prioridad para <b id="skSpec"></b></p>
+      </div>
+      <div class="stats-row sk-stats" id="skStats"></div>
+      <p class="sk-next" id="skNext"></p>
+      <div class="sk-controls">
+        <div class="seg" id="skRange" role="radiogroup" aria-label="Niveles"></div>
+        <div class="seg" id="skPrio" role="radiogroup" aria-label="Prioridad"></div>
+        <button type="button" class="ghost" id="skBought" aria-pressed="false">Mostrar compradas</button>
+        <button type="button" class="ghost" id="skOff" aria-pressed="false">Ver talentos que no llevas</button>
+        <button type="button" class="ghost" id="skJump">Ir a mi nivel</button>
+      </div>
+      <ul class="rank-legend" id="skLegend"></ul>
+      <p class="sk-unv-note" id="skUnv" hidden></p>
+      <div class="sk-list" id="skList"></div>
+      <div class="sk-undo" id="skUndo" role="status" hidden>
+        <span id="skUndoText"></span>
+        <button type="button" class="ghost" id="skUndoBtn">Deshacer</button>
+      </div>
+      <p class="fine">Marca cada habilidad al comprarla: se guarda en este navegador, por clase. El oro solo cuenta lo que vende el instructor; los talentos de tu reparto cuentan desde el rango 2. Lista de hechizos y precios de Forever según method.gg (diciembre de 2026); descripciones resumidas para esta guía. Iconos del juego vía Wowhead.</p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/habilidades.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

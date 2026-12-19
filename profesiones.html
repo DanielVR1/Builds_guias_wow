@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Profesiones: Bitácora de Leveo</title>
+  <meta name="description" content="Las 12 profesiones de WoW: Forever del 1 al 300: rutas con materiales, instructores, recetas nuevas, acampada, Legado y Favor del mercader.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="profesiones" data-title="Profesiones" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="profs" aria-labelledby="pf-title">
+      <div class="sec-head">
+        <h1 id="pf-title" class="page-title">Profesiones del <span id="pfClass"></span></h1>
+        <p class="sec-note">Dos principales y las tres secundarias</p>
+      </div>
+      <div class="subtabs" id="pfTabs" role="tablist" aria-label="Apartados de profesiones">
+        <button type="button" role="tab" data-tab="guia" aria-controls="pfGuia">Guía por profesión</button>
+        <button type="button" role="tab" data-tab="elegir" aria-controls="pfElegir">Qué elegir</button>
+        <button type="button" role="tab" data-tab="acampada" aria-controls="pfAcampada">Acampada</button>
+        <button type="button" role="tab" data-tab="favor" aria-controls="pfFavor">Favor y Legado</button>
+      </div>
+      <div id="pfGuia" role="tabpanel" aria-label="Guía por profesión">
+        <div class="pf-grid">
+          <nav class="pf-list" id="pfList" aria-label="Profesiones"></nav>
+          <div class="pf-detail" id="pfDetail"></div>
+        </div>
+      </div>
+      <div id="pfElegir" role="tabpanel" aria-label="Qué elegir"></div>
+      <div id="pfAcampada" role="tabpanel" aria-label="Acampada"></div>
+      <div id="pfFavor" role="tabpanel" aria-label="Favor y Legado"></div>
+      <p class="fine" id="pfFine"></p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/data/professions.js"></script>
+  <script src="js/data/prof-rutas.js"></script>
+  <script src="js/pages/profesiones.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

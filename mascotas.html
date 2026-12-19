@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Mascotas: Bitácora de Leveo</title>
+  <meta name="description" content="Mejores mascotas del Cazador en WoW: Forever, sus 18 familias y dónde domesticar cada habilidad.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="mascotas" data-title="Mascotas" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="pets" aria-labelledby="pets-title">
+      <div class="sec-head">
+        <h1 id="pets-title" class="page-title">Mascotas del <span>Cazador</span></h1>
+      </div>
+      <div class="pet-notice card" id="petNotice" hidden>
+        <p id="petNoticeText">Las mascotas son cosa del Cazador.</p>
+        <button type="button" class="btn-save" data-to-hunter>Ver con mi Cazador</button>
+      </div>
+      <div id="petBody">
+        <div class="pet-intro">
+          <div class="stats-row" id="petStats"></div>
+          <div class="card pet-now" id="petNow"></div>
+        </div>
+
+        <h2 class="sub">Mejores mascotas</h2>
+        <div class="seg" id="petFilters" role="radiogroup" aria-label="Uso"></div>
+        <div class="pet-top" id="petTop"></div>
+        <div class="card pet-detail" id="petDetail" aria-live="polite"></div>
+
+        <h2 class="sub">Cómo enseñar una habilidad a tu mascota</h2>
+        <ol class="pet-steps" id="petSteps"></ol>
+
+        <h2 class="sub">Las 18 familias y su habilidad propia</h2>
+        <p class="tp-lead">La habilidad propia de cada familia es exclusiva: si quieres Aullido furioso, necesitas un lobo.</p>
+        <div class="fam-grid" id="petFam"></div>
+
+        <section id="abSection">
+          <h2 class="sub">Dónde domesticar cada habilidad</h2>
+          <div class="ab-grid">
+            <div class="ab-list" id="abList"></div>
+            <div class="card ab-detail" id="abDetail" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <h2 class="sub">Preguntas frecuentes</h2>
+        <div class="faq" id="petFaq"></div>
+        <p class="fine">Datos de doma (bestias, niveles, zonas, coordenadas y velocidades) recopilados por guiahunterbm.com, diciembre de 2026. Iconos y mapas del juego vía Wowhead.</p>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/data/pets.js"></script>
+  <script src="js/pages/mascotas.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

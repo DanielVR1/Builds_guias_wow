@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Talentos: Bitácora de Leveo</title>
+  <meta name="description" content="Calculadora de talentos de las 9 clases de WoW: Forever con el reparto de leveo de cada rama.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="talentos" data-title="Talentos" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="talents" aria-labelledby="tal-title">
+      <div class="sec-head">
+        <h1 id="tal-title" class="page-title">Talentos de <span id="talSpecName"></span></h1>
+      </div>
+      <div class="subtabs" id="talSubtabs" role="tablist" aria-label="Apartados de talentos">
+        <button type="button" role="tab" data-panel="tpCalc" aria-controls="tpCalc">Calculadora</button>
+        <button type="button" role="tab" data-panel="tpKey" aria-controls="tpKey">Talentos clave</button>
+        <button type="button" role="tab" data-panel="tpFlex" aria-controls="tpFlex">Puntos flexibles</button>
+        <button type="button" role="tab" data-panel="tpRanks" aria-controls="tpRanks">Rangos entrenables</button>
+      </div>
+
+      <div id="tpCalc" role="tabpanel" aria-label="Calculadora">
+        <div class="tal-intro" id="talIntro"></div>
+        <div class="seg tal-modes" id="talModes" role="radiogroup" aria-label="Reparto">
+          <button type="button" role="radio" data-mode="plan" aria-checked="true">Leveo con orden</button>
+          <button type="button" role="radio" data-mode="final" aria-checked="false">Reparto final (60)</button>
+          <button type="button" role="radio" data-mode="libre" aria-checked="false">Libre</button>
+        </div>
+        <div class="tal-calc" id="talCalc">
+          <div class="tal-bar">
+            <span class="tal-split" id="talSplit">0 / 0 / 0</span>
+            <span class="tal-req" id="talReq"></span>
+            <span class="tal-badge" id="talBadge"></span>
+            <span class="tal-points" id="talPoints" aria-live="polite"></span>
+            <span class="tal-bar-actions">
+              <button type="button" class="ghost" id="talReset" hidden>Vaciar</button>
+              <button type="button" class="btn-save" id="talSave">Guardar imagen</button>
+              <span class="tal-saved" id="talSaved" role="status"></span>
+            </span>
+          </div>
+          <p class="tal-warn" id="talWarn" role="status"></p>
+          <div class="trees" id="trees"></div>
+          <div class="tal-tip" id="talTip" role="tooltip" hidden></div>
+          <div class="tal-slider" id="talSliderWrap">
+            <label for="talLevel">Talentos a nivel <b id="talLevelNum">10</b></label>
+            <input type="range" id="talLevel" min="10" max="60" step="1" value="10">
+          </div>
+          <p class="tal-help">Pasa el ratón por un talento para ver qué hace. Clic: sumar un punto. Clic derecho o Mayús+clic: quitarlo. Con teclado: flechas para moverte, Intro para sumar y Retroceso para quitar.</p>
+        </div>
+        <h2 class="sub">Orden de talentos</h2>
+        <ol class="tal-order" id="talOrder"></ol>
+        <details class="build-table">
+          <summary id="talTableSum">Ver el reparto en tabla</summary>
+          <div id="talTable"></div>
+        </details>
+      </div>
+
+      <div id="tpKey" role="tabpanel" aria-label="Talentos clave" hidden></div>
+      <div id="tpFlex" role="tabpanel" aria-label="Puntos flexibles" hidden></div>
+      <div id="tpRanks" role="tabpanel" aria-label="Rangos entrenables" hidden>
+        <p class="tp-lead" id="rankLead"></p>
+        <div class="seg rank-filters" id="rankFilters" role="radiogroup" aria-label="Filtro"></div>
+        <ul class="rank-legend" id="rankLegend"></ul>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+      <p class="fine"><span id="talSource"></span> Los talentos nuevos o cambiados respecto a Classic llevan su marca. Un punto por nivel desde el 10; cada fila pide 5 puntos más en su árbol. Iconos del juego vía Wowhead.</p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/talentos.js"></script>
+  <script src="js/pages/entrenador.js"></script>
+  <script>WF.TalentCalc.init(); WF.Trainer.init(); WF.core.start();</script>
+  <div id="ready" hidden></div>
+</body>
+</html>

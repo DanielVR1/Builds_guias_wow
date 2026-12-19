@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Clase y ramas: Bitácora de Leveo</title>
+  <meta name="description" content="Las tres ramas de cada una de las 9 clases de WoW: Forever, consejos por nivel, hitos de clase y cambios respecto a Classic.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="clase" data-title="Clase y ramas" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="class-sec" aria-labelledby="class-title">
+      <div class="sec-head">
+        <h1 id="class-title" class="page-title">Tu <span id="className">Cazador</span> en Forever</h1>
+      </div>
+      <h2 class="sub">Elige tu rama</h2>
+      <div class="spec-cards" id="specCards"></div>
+      <div class="class-grid">
+        <div>
+          <h2 class="sub">Consejos de <span id="tipsSpec"></span> para tu nivel</h2>
+          <ul class="tips" id="tips"></ul>
+          <h2 class="sub">Hitos de clase</h2>
+          <ul class="ms-list" id="msList"></ul>
+          <h2 class="sub">Preguntas frecuentes</h2>
+          <div class="faq" id="faq"></div>
+        </div>
+        <div>
+          <h2 class="sub">Qué cambia respecto a Classic</h2>
+          <dl class="changes" id="changes"></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/clase.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Plan del nivel: Bitácora de Leveo</title>
+  <meta name="description" content="Qué hacer en cada nivel del 1 al 60 con cualquiera de las 9 clases de WoW: Forever: zona, pasos, entrenador, talento y mazmorras.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="plan" data-title="Plan del nivel" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="hero" aria-labelledby="level-title">
+      <div class="hero-head">
+        <h1 id="level-title" class="level-num" aria-live="polite"><span class="sr">Nivel </span><span id="levelNum">1</span></h1>
+        <div class="hero-zone">
+          <p class="spec-line" id="specLine"></p>
+          <p class="zone" id="zoneName"></p>
+          <p class="hub" id="hubName"></p>
+          <p class="xp" id="xpLine"></p>
+          <div class="journey" aria-hidden="true"><span id="journeyBar"></span></div>
+        </div>
+      </div>
+      <div class="rail-wrap">
+        <div class="rail" id="rail" aria-hidden="true"></div>
+        <input type="range" id="level" class="rail-input" min="1" max="60" step="1" value="1" aria-label="Nivel del personaje (1 a 60)">
+        <div class="rail-labels" aria-hidden="true">
+          <span style="left:0%">1</span><span style="left:15.25%">10</span><span style="left:32.2%">20</span><span style="left:49.15%">30</span><span style="left:66.1%">40</span><span style="left:83.05%">50</span><span style="left:100%">60</span>
+        </div>
+        <ol class="milestones" id="milestones" aria-label="Hitos de clase"></ol>
+      </div>
+    </section>
+
+    <div class="top">
+      <section id="plan" class="plan" aria-labelledby="plan-title">
+        <div class="sec-head">
+          <h2 id="plan-title">Qué hacer en el nivel <span id="planLvl">1</span></h2>
+          <button type="button" class="ghost" id="toggleDone" aria-pressed="false">Marcar nivel como hecho</button>
+        </div>
+        <div id="steps"></div>
+        <div class="next" id="nextUp"></div>
+      </section>
+
+      <aside class="side" aria-label="Resumen del nivel">
+        <section class="card" aria-labelledby="trainer-title">
+          <h3 id="trainer-title">Entrenador</h3>
+          <ul class="spells" id="spells"></ul>
+        </section>
+        <section class="card" aria-labelledby="talent-title">
+          <h3 id="talent-title">Talento</h3>
+          <div id="talent"></div>
+          <a class="card-link" id="talentLink" href="talentos.html">Ver el árbol completo</a>
+        </section>
+        <section class="card" aria-labelledby="dng-title">
+          <h3 id="dng-title">Mazmorras a tu nivel</h3>
+          <ul class="mini-dng" id="miniDungeons"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/plan.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>

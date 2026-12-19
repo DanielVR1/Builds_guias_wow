@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Mapa de tu ruta: Bitácora de Leveo</title>
+  <meta name="description" content="Mapa de Azeroth con las zonas de tu nivel y el orden de tu ruta de leveo en WoW: Forever.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wow.zamimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- No pintar hasta que la cabecera y el contenido estén montados (evita el parpadeo al cambiar de página). -->
+  <link rel="expect" href="#ready" blocking="render">
+</head>
+<body data-page="mapa" data-title="Mapa de tu ruta" data-class="cazador">
+  <div id="shell"></div>
+  <main id="main" class="page">
+    <section class="mapa" aria-labelledby="map-title">
+      <div class="sec-head">
+        <h1 id="map-title" class="page-title">Mapa de tu ruta</h1>
+        <div class="seg" id="mapViews" role="radiogroup" aria-label="Continente">
+          <button type="button" role="radio" data-view="both" aria-checked="true">Ambos</button>
+          <button type="button" role="radio" data-view="k" aria-checked="false">Kalimdor</button>
+          <button type="button" role="radio" data-view="e" aria-checked="false">Reinos del Este</button>
+        </div>
+      </div>
+      <div class="map-layout">
+        <div>
+          <div class="map-wrap" id="mapWrap"></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="lg-current"></i>Toca ahora</span>
+            <span><i class="lg-in"></i>A tu nivel</span>
+            <span><i class="lg-low"></i>Por debajo</span>
+            <span><i class="lg-high"></i>Por encima</span>
+            <span><i class="lg-route">1</i>Orden en tu ruta</span>
+          </div>
+        </div>
+        <aside class="map-side">
+          <div class="map-detail" id="mapDetail" aria-live="polite"></div>
+          <h2 class="sub">Zonas nuevas de Forever</h2>
+          <p class="map-help">Su sitio en el mapa aún no se conoce.</p>
+          <ul class="map-new" id="mapNew"></ul>
+        </aside>
+      </div>
+      <p class="fine">Mapa del mundo y mapas de zona de WoW Classic. La posición de cada marcador es aproximada. Rangos de nivel según la tabla de Forever.</p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/classes.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/map.js"></script>
+  <script src="js/data/spells.js"></script>
+  <script src="js/data/clases/guerrero.js"></script>
+  <script src="js/data/clases/picaro.js"></script>
+  <script src="js/data/clases/sacerdote.js"></script>
+  <script src="js/data/clases/chaman.js"></script>
+  <script src="js/data/clases/mago.js"></script>
+  <script src="js/data/clases/brujo.js"></script>
+  <script src="js/data/clases/druida.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/mapa.js"></script>
+  <div id="ready" hidden></div>
+</body>
+</html>
