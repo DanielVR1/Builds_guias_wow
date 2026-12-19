@@ -30,6 +30,7 @@ Web estática en español, pensada para escritorio. No tiene servidor propio, ni
   - Exporta el árbol como imagen.
   - Lista los talentos clave y los puntos flexibles.
 - **Habilidades del instructor por nivel.**
+  - De entrada, solo las mejores para tu rama; un botón enseña todas.
   - Cada habilidad trae icono, rango, coste y prioridad para tu rama.
   - Casillas para marcar lo que ya has comprado.
   - Filtra por tu facción y muestra solo los hechizos raciales de tu raza.
@@ -134,6 +135,7 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 | Corregir un reparto de talentos | `specs.<rama>.talents` de la clase: filas `[desde, hasta, "Talento", "rango/máx", "Árbol"]` |
 | Cambiar un talento del árbol | `WF.talentTrees.<clase>`. Si cambias el nombre, cámbialo también en los repartos y en los `tal:` del instructor |
 | Añadir o corregir una habilidad del instructor | `WF.trainer.<clase>`: `info` describe la habilidad y `train` dice a qué nivel se aprende cada rango |
+| Cambiar qué habilidades son las mejores de una rama | `p` y `sp` de la habilidad en `WF.trainer.<clase>.info`: salen de entrada las que son `clave` para esa rama |
 | Limitar una habilidad a una raza o a una facción | `race: ["enano"]` en `info`, o `"a"` / `"h"` en la quinta columna de `train` |
 | Añadir un objeto | `gear` de la clase. Admite `specs: [...]` y `faction: "horda"` para limitarlo |
 | Cambiar la ruta de leveo | `WF.routes` en `world.js`. Los tramos pueden ser de una raza (`races`) |
@@ -169,6 +171,7 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 | Cambios de clase | Notas de Blizzard de septiembre y diciembre de 2026 |
 | Árboles de talentos | Filas, columnas, rangos y requisitos contrastados con la calculadora de Wowhead en diciembre de 2026. Origen: guiahunterbm.com y wowtbc.gg (Cazador y Paladín), metabot.gg y zockify.com (las demás) |
 | Repartos de leveo | Revisados el 19 de diciembre de 2026 con las guías de Wowhead e Icy Veins, y comparados con ConquestCapped, Forever Hispano y WoW Forever Tools. Cada rama muestra su fuente y su fecha en Talentos. Las de WoW Forever Tools son provisionales y no deciden ningún reparto |
+| Mejores habilidades por rama | Selección propia: las que usan la ruta, los consejos y el reparto de cada rama |
 | Instructor | Lista de Forever de method.gg. Sin verificar: Paladín del nivel 50 al 60 y Druida del 43 al 60. Algunos precios de esa fuente van desplazados un nivel |
 | Objetos | Base Classic. Algunos nombres en español son traducción propia: busca por el nombre en inglés que aparece debajo |
 | Talentos nuevos de Forever | Nombres en español propios hasta que haya traducción oficial |

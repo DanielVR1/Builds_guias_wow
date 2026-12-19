@@ -150,12 +150,30 @@
   }
   deriveSpells();
 
-  /* Habilidades que aprende tu personaje a un nivel: sin las de la otra facción ni las raciales de otras razas. */
+  /* Prioridad de una habilidad del instructor para tu rama. «clave:19» es clave hasta el nivel 19 y útil después;
+     los talentos que coge tu reparto son siempre clave. */
+  function prioOf(inf, lvl) {
+    if (inf.tal && spec().talents.some(function (t) { return t[2] === inf.tal; })) return "clave";
+    var v = ((inf.sp && inf.sp[state.spec]) || inf.p).split(":");
+    return v[1] && lvl > +v[1] ? "util" : v[0];
+  }
+  /* Ficha del instructor de una habilidad a partir de su nombre, sin rango ni notas. */
+  function trainerInfo(name) {
+    var info = WF.trainer[state.cls].info, base = name.replace(/ \(.*$/, "");
+    return Object.keys(info).map(function (k) { return info[k]; }).filter(function (i) { return i.n === base; })[0];
+  }
+
+  /* Habilidades que aprende tu personaje a un nivel: sin las de la otra facción ni las raciales de otras razas,
+     y con la prioridad de tu rama. */
   function spellsAt(lvl) {
     var list = cls().spells[lvl];
     if (!list) return null;
     list = list.filter(function (x) {
       return (!x[2] || x[2] === state.faction) && (!x[3] || x[3].indexOf(state.race) !== -1);
+    });
+    list = list.map(function (x) {
+      var inf = trainerInfo(x[0]);
+      return inf ? [x[0], prioOf(inf, lvl), x[2], x[3]] : x;
     });
     return list.length ? list : null;
   }
@@ -429,7 +447,7 @@
     store: store, esc: esc, fmt: fmt, pct: pct, icon: icon, $: $,
     cls: cls, spec: spec, racesFor: racesFor, clsIcon: clsIcon, specIcon: specIcon,
     segmentFor: segmentFor, segments: segments, hubOf: hubOf,
-    talentFor: talentFor, rankAt: rankAt, nextTrainLevel: nextTrainLevel, spellsAt: spellsAt,
+    talentFor: talentFor, rankAt: rankAt, nextTrainLevel: nextTrainLevel, spellsAt: spellsAt, prioOf: prioOf,
     dungeonVisible: dungeonVisible, bracket: bracket, inRange: inRange, gearFor: gearFor,
     query: query, setLevel: setLevel, drawIcons: drawIcons,
     setSpec: function (s) { if (cls().specs[s]) { state.spec = s; render(false); } },

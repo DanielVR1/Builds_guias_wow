@@ -13,7 +13,8 @@
     nueva: { label: "Forever", note: "no existía en Classic" }
   };
 
-  var opts = C.store.get("wf:skills:opts", { range: "pend", prio: "util", offBuild: false });
+  /* all: false enseña solo las mejores para tu rama (prioridad clave); true, todas. */
+  var opts = C.store.get("wf:skills:opts", { range: "pend", all: false, offBuild: false });
 
   /* "1g10s" → 11000 monedas de cobre. */
   function copper(s) {
@@ -55,7 +56,7 @@
       return !r[4] || (r[4] !== "a" && r[4] !== "h") || (r[4] === "a") === (s.faction === "alianza");
     }).map(function (r) {
       var inf = data.info[r[1]], flag = r[4] || "", badges = [];
-      var prio = (inf.sp && inf.sp[s.spec]) || inf.p;
+      var prio = C.prioOf(inf, r[0]);
       var desc = inf.d || "", offBuild = false, talLvl = null;
       if (inf.tal) {
         var t = tal.byName[inf.tal];
@@ -69,7 +70,8 @@
       if (inf.fv && r[2] === 1) badges.push("nueva");
       var id = r[1] + ":" + r[2];
       return {
-        id: id, key: r[1], lvl: r[0], rank: r[2], cost: copper(r[3]), costText: r[3], flag: flag,
+        /* Los rangos de un talento no se pueden comprar hasta que tu reparto lo coge. */
+        id: id, key: r[1], lvl: Math.max(r[0], talLvl || 0), rank: r[2], cost: copper(r[3]), costText: r[3], flag: flag,
         name: inf.n, en: inf.en, icon: inf.i, prio: prio, desc: desc, badges: badges,
         offBuild: offBuild, talLvl: talLvl, bought: have.indexOf(id) !== -1,
         /* Cuenta en el oro a gastar: se compra en el instructor y la llevas. */
@@ -79,10 +81,8 @@
   }
 
   function visible(r) {
-    if (r.offBuild && !opts.offBuild) return false;
-    if (opts.prio === "clave" && r.prio !== "clave") return false;
-    if (opts.prio === "util" && r.prio === "opcional") return false;
-    return true;
+    if (r.offBuild) return !!(opts.all && opts.offBuild);
+    return !!opts.all || r.prio === "clave";
   }
 
   function sum(list) { return list.reduce(function (a, r) { return a + (r.buyable ? r.cost : 0); }, 0); }
@@ -100,11 +100,11 @@
       '<div class="stat"><b>' + now.length + "</b><span>A tu nivel (" + lvl + ")</span>" + money(sum(now)) + "</div>" +
       '<div class="stat' + (pending.length ? " stat-warn" : "") + '"><b>' + pending.length + "</b><span>Pendientes hasta tu nivel</span>" + money(sum(pending)) + "</div>" +
       '<div class="stat"><b>' + spent.length + "</b><span>Compradas</span>" + (spent.length ? money(sum(spent)) : '<span class="money free">Nada aún</span>') + "</div>" +
-      '<div class="stat"><b>' + total.length + "</b><span>Del 1 al 60 con este filtro</span>" + money(sum(total)) + "</div>";
+      '<div class="stat"><b>' + total.length + "</b><span>" + (opts.all ? "Del 1 al 60, todas" : "Del 1 al 60, las mejores") + "</span>" + money(sum(total)) + "</div>";
     var atNext = shown.filter(function (r) { return r.lvl === next; });
     $("skNext").innerHTML = next
       ? "Próxima visita al instructor: <b>nivel " + next + "</b>, " + atNext.length + (atNext.length === 1 ? " habilidad" : " habilidades") + " por " + money(sum(atNext)) + "."
-      : "No te queda nada por aprender con este filtro.";
+      : opts.all ? "No te queda nada por aprender." : "No te queda ninguna de las mejores por aprender.";
   }
 
   var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -134,7 +134,7 @@
         (meta.length ? '<p class="sk-meta">' + esc(meta.join(" · ")) + "</p>" : "") +
         (r.desc ? '<p class="sk-desc">' + esc(r.desc) + "</p>" : "") +
       "</div>" +
-      '<div class="sk-side">' + cost + '<span class="prio prio-' + r.prio + '">' + PRIO[r.prio] + "</span></div>" +
+      '<div class="sk-side">' + cost + (opts.all ? '<span class="prio prio-' + r.prio + '">' + PRIO[r.prio] + "</span>" : "") + "</div>" +
     "</li>";
   }
 
@@ -201,7 +201,7 @@
       return '<section class="' + sectionClass(l, groups[l]) + '" id="nivel-' + l + '" aria-label="Nivel ' + l + '">' +
         '<header class="sk-head">' + levelHead(l, groups[l]) + "</header>" +
         '<ul class="sk-grid">' + shownCards(groups[l]).map(card).join("") + "</ul></section>";
-    }).join("") : '<p class="empty">No queda nada por comprar aquí. Pulsa «Mostrar compradas» para repasar lo que ya tienes.</p>';
+    }).join("") : '<p class="empty">No queda nada por comprar aquí. Pulsa «Mostrar compradas» para repasar lo que ya tienes' + (opts.all ? "" : " o «Ver todas las habilidades» para ver el resto") + ".</p>";
   }
 
   /* Tras marcar o desmarcar: actualiza fichas, cabeceras y totales sin rehacer la lista,
@@ -239,19 +239,20 @@
       }).join("");
     }
     seg("skRange", "range", [["pend", "Pendientes y próximos"], ["todos", "Todos los niveles"]]);
-    seg("skPrio", "prio", [["clave", "Solo clave"], ["util", "Clave y útil"], ["todas", "Todas"]]);
+    $("skAll").textContent = opts.all ? "Ver solo las mejores" : "Ver todas las habilidades";
+    $("skOff").hidden = !opts.all;
     $("skBought").setAttribute("aria-pressed", String(!!opts.showBought));
     $("skOff").setAttribute("aria-pressed", String(!!opts.offBuild));
-    $("skLegend").innerHTML = Object.keys(BADGES).map(function (b) {
+    $("skLegend").innerHTML = Object.keys(BADGES).filter(function (b) { return b !== "fuera" || (opts.all && opts.offBuild); }).map(function (b) {
       return '<li><span class="badge b-' + b + '">' + BADGES[b].label + "</span> " + BADGES[b].note + "</li>";
     }).join("") +
-      '<li><span class="prio prio-clave">clave</span> <span class="prio prio-util">útil</span> <span class="prio prio-opcional">opcional</span> prioridad para tu rama</li>';
+      (opts.all ? '<li><span class="prio prio-clave">clave</span> <span class="prio prio-util">útil</span> <span class="prio prio-opcional">opcional</span> prioridad para tu rama</li>' : "");
   }
 
   function render() {
     var all = rows();
     $("skClass").textContent = C.cls().name;
-    $("skSpec").textContent = C.spec().name;
+    $("skNote").innerHTML = (opts.all ? "Todas, con su prioridad para " : "Solo las mejores para ") + "<b>" + esc(C.spec().name) + "</b>";
     renderControls();
     renderStats(all);
     renderList(all);
@@ -309,6 +310,12 @@
     var b = e.target.closest("[data-k]");
     if (b) {
       opts[b.dataset.k] = b.dataset.v;
+      C.store.set("wf:skills:opts", opts);
+      render();
+      return;
+    }
+    if (e.target.closest("#skAll")) {
+      opts.all = !opts.all;
       C.store.set("wf:skills:opts", opts);
       render();
       return;

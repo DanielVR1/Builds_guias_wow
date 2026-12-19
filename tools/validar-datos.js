@@ -115,7 +115,10 @@ for (const k of Object.keys(WF.classes)) {
       if (inf.tal && !byName[inf.tal]) err(k, "instructor: talento " + inf.tal);
       if (!inf.tal && !inf.d) err(k, "instructor: sin descripción " + key);
       if (!["clave", "util", "opcional"].includes(inf.p)) err(k, "prio " + key);
-      if (inf.sp) Object.keys(inf.sp).forEach(s => { if (!c.specs[s]) err(k, "sp rama " + s); });
+      if (inf.sp) Object.keys(inf.sp).forEach(s => {
+        if (!c.specs[s]) err(k, "sp rama " + s);
+        if (!/^(clave(:\d+)?|util|opcional)$/.test(inf.sp[s])) err(k, "sp de " + key + ": " + inf.sp[s]);
+      });
       if (inf.race) inf.race.forEach(r => { if (!WF.races[r]) err(k, "raza " + r); });
     }
   }

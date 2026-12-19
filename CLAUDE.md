@@ -8,7 +8,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 - **Idioma:** todo el contenido visible está en español de España. El código y los comentarios también.
 - **Sin compilación y sin dependencias.** Se abre con doble clic en `index.html` o se sirve con `python -m http.server 8765`. `.claude/launch.json` ya define ese servidor con el nombre `bitacora`.
 - **Solo escritorio.** El viewport es fijo (`width=1280`). No hay diseño móvil, y no se debe añadir sin que lo pidan.
-- No es un repositorio git. Antes de cambios grandes, el usuario ha preferido hacer una copia de la carpeta (por ejemplo `Build_Cazardor_Paladin_copia_AAAA-MM-DD`).
+- Es un repositorio git con `origin` en GitHub (rama `main`). Antes de cambios grandes, el usuario ha preferido hacer una copia de la carpeta (por ejemplo `Build_Cazardor_Paladin_copia_AAAA-MM-DD`).
 
 ## Reglas que no se negocian
 
@@ -71,6 +71,7 @@ Cualquier cambio en la barra de personaje (clase, rama, facción, raza o nivel) 
 | `cls()`, `spec()` | Objeto de la clase y de la rama actuales |
 | `racesFor(cls, faction)` | Razas válidas de esa clase en esa facción |
 | `spellsAt(lvl)` | Habilidades que aprende **tu** personaje a ese nivel, ya sin las de la otra facción ni las raciales de otras razas. **Usa siempre esto, nunca `cls().spells[lvl]` directamente** |
+| `prioOf(inf, lvl)` | Prioridad de una habilidad del instructor para la rama actual. `spellsAt()` ya la aplica |
 | `nextTrainLevel(lvl)` | Siguiente nivel con algo que entrenar |
 | `talentFor(lvl)`, `rankAt(row, lvl)` | Fila del reparto que toca a ese nivel y el rango alcanzado |
 | `segmentFor(lvl)`, `segments()`, `hubOf()` | Tramos de ruta según facción y raza. Desde el nivel 30 las rutas son compartidas (`WF.routes.shared`) |
@@ -94,7 +95,7 @@ Claves de `localStorage`:
 | `wf:cls` | Última clase elegida |
 | `wf:char:<clase>` | `{ spec, faction, race, level }` de esa clase |
 | `wf:bought:<clase>` | Habilidades marcadas como compradas |
-| `wf:skills:opts` | Filtros de la página Habilidades |
+| `wf:skills:opts` | Filtros de la página Habilidades: `{ range, all, offBuild, showBought }`. `all` falso enseña solo las mejores para la rama |
 | `wf:talents:<clase>:<rama>` | Modo de la calculadora y, en modo libre, los puntos |
 | `wf:steps:<clase>:<rama>:<facción>:<raza>:<nivel>` | Pasos marcados en el Plan |
 | `wf:done:<clase>` | Niveles dados por terminados en el Plan |
@@ -155,7 +156,7 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
   unverifiedFrom: 43,     // opcional: desde ese nivel se marca «Datos sin verificar»
   info: {
     sbolt: { n: "Descarga de las Sombras", en: "Shadow Bolt", i: "icono", p: "clave",
-             sp: { destruccion: "clave" },   // prioridad distinta según la rama
+             sp: { destruccion: "clave:39" },  // prioridad distinta según la rama; «clave:39», clave hasta el 39 y útil después
              fv: true,                       // no existía en Classic
              tal: "Nombre del talento",      // solo existe si tienes ese talento
              race: ["enano"],                // solo para esas razas
@@ -165,7 +166,8 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 }
 ```
 
-- `p` (la prioridad) es `clave`, `util` u `opcional`.
+- `p` (la prioridad) es `clave`, `util` u `opcional`. **Habilidades enseña de entrada solo las `clave` de la rama**, así que `clave` significa que la ruta, los consejos o el reparto de esa rama la usan. Si cambias un reparto, repasa los `sp` de su clase.
+- Para leerla usa siempre `C.prioOf(inf, nivel)`: aplica `sp`, el límite de nivel y que los talentos del reparto son siempre clave.
 - El coste se escribe como `"1g20s"`, `"50s"`, `"10c"` o `""` si es gratis.
 - La marca, en la quinta columna, es `t` (rango de talento), `l` (libro), `m` (misión), `a` (solo Alianza), `h` (solo Horda) o `x` (aparece en el instructor sin precio).
 
@@ -246,6 +248,8 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Títulos con jerarquía correcta: h1, luego h2 (árboles, niveles de Habilidades), luego h3 | Para poder navegar con lector de pantalla |
 | Iconos con `loading="lazy"` | Habilidades carga más de cien iconos. La imagen exportada del árbol carga sus propios iconos, así que no le afecta |
 | En el mapa, la zona actual lleva un halo discontinuo, además del color | Con algunos acentos (Guerrero, Pícaro) el color se confundía con el dorado de «A tu nivel» |
+| Habilidades enseña de entrada solo las mejores para la rama, con un botón para verlas todas | Lo pidió el usuario |
+| En Habilidades, los rangos de un talento salen desde el nivel en que el reparto lo coge | Antes no se pueden comprar |
 | Profesiones muestra solo la habilidad de verde y gris de cada receta | La de naranja y amarillo de la fuente es de la beta y contradice las rutas actuales |
 | El menú tiene el margen justo y la marca no se parte (`white-space: nowrap`) | Con el Cazador hay 9 pestañas y a 1366 px quedan unos 40 px libres |
 | Sin pie de página | Lo pidió el usuario |
