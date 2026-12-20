@@ -21,7 +21,9 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
    node --check js/core.js            # y cada archivo JS que hayas tocado
    node tools/validar-datos.js        # 0 errores
    node tools/repaso-navegador.mjs    # 81 de 81 páginas sin problemas
+   node tools/pruebas-funciones.mjs   # todas las pruebas correctas
    ```
+   Si cambias o añades una función, cambia o añade su prueba.
    Para cambios visuales, mira además una captura o el navegador de verdad.
 
 ## Arquitectura
@@ -37,11 +39,14 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 <script src="js/data/spells.js"></script>     <!-- WF.trainer.cazador / .paladin -->
 <script src="js/data/clases/guerrero.js"></script>  <!-- … y picaro, sacerdote, chaman, mago, brujo, druida -->
 <script src="js/core.js"></script>            <!-- WF.core -->
+<script src="js/ui.js"></script>              <!-- buscador, progreso, ayuda; necesita core.js y va antes de la página -->
 <script src="js/pages/<página>.js"></script>  <!-- registra su pintado y llama a C.start() -->
 <div id="ready" hidden></div>
 ```
 
-`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables»), `mascotas.html` carga `js/data/pets.js`, y `profesiones.html`, `js/data/professions.js` y `js/data/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella.
+`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables»), `mascotas.html` carga `js/data/pets.js`, y `profesiones.html`, `js/data/professions.js` y `js/data/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/bocadillo.js` justo después de `ui.js`.
+
+**Todo archivo nuevo de la web va también en `FILES` de `sw.js`**, o no funcionará sin conexión. Lo comprueba `pruebas-funciones.mjs`.
 
 `classes.js` **asigna** `WF.classes = {…}`. Los archivos de `clases/` **añaden** su clase (`WF.classes = WF.classes || {}`). Por eso `classes.js` tiene que ir antes. Si añades un archivo de datos que usen todas, añade su `<script>` a las **9** páginas.
 
@@ -81,6 +86,14 @@ Cualquier cambio en la barra de personaje (clase, rama, facción, raza o nivel) 
 | `store.get(clave, defecto)`, `store.set(clave, valor)` | `localStorage` con JSON y protegido ante errores |
 | `setLevel(n)`, `setSpec(k)` | Cambian el estado y vuelven a pintar |
 | `query()` | `?clase=…&rama=…&faccion=…&raza=…&nivel=…` del personaje actual |
+| `onAnchor(fn)` | `fn(tipo, valor)` con el ancla `#tipo:valor`, al cargar y cada vez que cambia. Una por página |
+| `spot(el)`, `byData(selector, clave, valor)` | Traer un elemento a la vista y señalarlo; buscar por `data-*` sin montar selectores con datos |
+| `toast(texto)`, `hideTip()` | Aviso breve (lo pone `ui.js`) y cerrar el bocadillo (lo pone `bocadillo.js`) |
+| `shareHash` | Función opcional de la página que devuelve lo que se añade al enlace copiado (Talentos: `#puntos:a1.5-b2.3`) |
+| `has(objeto, clave)` | Solo propiedades propias. Úsalo con cualquier clave que venga de la URL o de un archivo |
+| `wowhead(o)` | Dirección de Wowhead (Forever) de algo del juego. `o = { id, type, es, en, own, list }`: con `id`, la ficha directa en español; sin él, el buscador en español con `es`, o en inglés con `en` si `own` (nombre puesto por esta guía); con `list: "npcs"`, el filtro por nombre |
+| `whName(o, html, clase)`, `whLink(o, texto)`, `whAttrs(o)` | Un nombre convertido en enlace; un enlace pequeño con icono («Ver en Wowhead»); solo los atributos. Siempre en otra pestaña y con `rel="noopener noreferrer"` |
+| `itemName(it)` | Nombre de un objeto del equipo: enlace a su ficha (identificador de `WF.itemInfo`) y bocadillo |
 | `MAX` | 60 |
 
 ### Estado, URL y almacenamiento
@@ -100,8 +113,9 @@ Claves de `localStorage`:
 | `wf:steps:<clase>:<rama>:<facción>:<raza>:<nivel>` | Pasos marcados en el Plan |
 | `wf:done:<clase>` | Niveles dados por terminados en el Plan |
 | `wf:prof:<clase>` | `{ sel, have: { alquimia: 120, … } }`: profesión abierta y habilidad apuntada en cada una |
+| `wf:ui` | `{ keys }`: atajos de una sola tecla activados o no |
 
-Si cambias el formato de una clave, ten en cuenta los datos que los usuarios ya tienen guardados.
+Si cambias el formato de una clave, ten en cuenta los datos que los usuarios ya tienen guardados. Si añades una, añádela también a `validEntry()` en `ui.js`: al restaurar una copia se descarta lo que esa función no conoce.
 
 ## Formatos de datos
 
@@ -182,6 +196,14 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 - `q` es la calidad: `c` (común), `u` (poco común), `r` (raro) o `e` (épico). Se pinta con las clases CSS `.q-*`.
 - `mazmorras.js` reúne el botín de cada mazmorra buscando su nombre dentro de `src`: escribe el nombre de la mazmorra igual que en `WF.dungeons`.
 
+### Bocadillo de objeto (`js/bocadillo.js` y `js/data/objetos.js`)
+
+- Cualquier elemento con `data-obj` abre el bocadillo al pasar el ratón: el nombre en español (`n`) para el equipo de la clase y el inglés para `WF.profItems`. Si el objeto tiene nombre en inglés, es además un enlace a su ficha de Wowhead (`C.itemName()` en el equipo, `item()` en Profesiones). Los consejos generales («Malla del Mono») no son un objeto: van sin enlace y con `tabindex="0"`.
+- La ficha se pide a `nether.wowhead.com/forever/tooltip/item/<id>?locale=6` (español, datos de Forever). Si falla o tarda más de 4 s, sale la de `objetos.js`, con su aviso.
+- **La respuesta de Wowhead se lee como texto y se vuelve a escribir.** No metas nunca su HTML en la página.
+- `objetos.js` se genera con `node tools/objetos.mjs <data.json de wow-classic-items 2.0.1>`. No se edita a mano. Repítelo al añadir objetos con nombre en inglés. Los conjuntos van en `SETS`, dentro de esa herramienta.
+- El catálogo viene de un cliente posterior a Classic: los efectos con índices (golpe, crítico, temple) y los bonus de conjunto se quitan a propósito.
+
 ### Profesiones (`js/data/professions.js` y `js/data/prof-rutas.js`)
 
 `professions.js` (`WF.profs`) tiene los textos, escritos a mano. `prof-rutas.js` tiene las tablas largas.
@@ -252,7 +274,15 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | En Habilidades, los rangos de un talento salen desde el nivel en que el reparto lo coge | Antes no se pueden comprar |
 | Profesiones muestra solo la habilidad de verde y gris de cada receta | La de naranja y amarillo de la fuente es de la beta y contradice las rutas actuales |
 | El menú tiene el margen justo y la marca no se parte (`white-space: nowrap`) | Con el Cazador hay 9 pestañas y a 1366 px quedan unos 40 px libres |
-| Sin pie de página | Lo pidió el usuario |
+| Sin pie de página | Lo pidió el usuario. La privacidad y el aviso legal están en «Ayuda» |
+| Buscador, enlace, progreso y ayuda van en la línea de novedades (`.subbar`) | En el menú y en la barra de personaje no cabe nada más |
+| El *service worker* va primero a la red y con `cache: "no-cache"` | Sin eso, la caché del navegador mezclaba páginas nuevas con scripts antiguos al actualizar la web, y la página salía vacía |
+| Bocadillo con Wowhead primero y catálogo guardado después | Lo pidió el usuario |
+| Cada cosa del juego enlaza a su página de Wowhead: objetos, habilidades, talentos clave, zonas, mazmorras, bandas, mascotas e instructores | Lo pidió el usuario: que se vea de dónde sale el dato |
+| Objetos con su identificador; lo demás, al buscador; los PNJ, al filtro por nombre | La guía solo guarda el identificador de los objetos. El buscador de Wowhead no encuentra nombres con apóstrofo (Ug'thok), y el español no encuentra los nombres en inglés |
+| Las misiones no llevan enlace propio | La guía no nombra misiones concretas. La página de Wowhead de cada mazmorra y zona lista las suyas |
+| Los atajos de una tecla se pueden desactivar | WCAG 2.1.4: estorban a quien usa dictado por voz |
+| Lucide se carga con `integrity` | Si cambias su versión, recalcula la huella o no cargará ningún icono de interfaz |
 
 ## Textos y tono
 
@@ -260,13 +290,14 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 - Los botones dicen exactamente lo que hacen: «Marcar todo comprado», «Guardar imagen».
 - Los estados vacíos indican qué hacer: «Nada nuevo en este nivel. Vuelve al instructor a nivel 12.»
 - Los nombres del juego van en su traducción oficial al español. Si no la hay (talentos nuevos, Skyborne), se usa una traducción propia o el nombre original, y se deja anotado.
+- Algo nuevo del juego que se nombre en una página (objeto, habilidad, PNJ, zona) lleva su enlace a Wowhead con `C.whName()` o `C.whLink()`. Nunca escribas a mano una dirección de Wowhead.
 - Si un dato no es seguro, se dice en la interfaz («Datos sin verificar», «rango estimado») y en el comentario de cabecera del archivo, con su fuente.
 
 ## Cómo hacer los cambios más habituales
 
 **Una clase nueva:**
 1. Copia un archivo de `js/data/clases/` y cambia la clave en `WF.classes`, `WF.talentTrees` y `WF.trainer`.
-2. Añade su `<script>` a las 9 páginas, antes de `core.js`.
+2. Añade su `<script>` a las 9 páginas, antes de `core.js`, y el archivo a `FILES` en `sw.js`.
 3. Añade la clave a `CLASS_ORDER` en `core.js` y su acento en `styles.css` (`body[data-class="…"]`).
 4. Añade su recomendación en `WF.profs.classes`.
 5. Ejecuta las dos comprobaciones. Mide la barra de personaje: con otra clase hay un icono más.
@@ -278,11 +309,14 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 **Una página nueva:**
 1. Copia un HTML existente y cambia `data-page`, `data-title` y el `<script>` de la página.
 2. Añádela a `PAGES` en `core.js` (con `only: "<clase>"` si es de una sola clase).
-3. Comprueba que el menú sigue cabiendo.
+3. Añádela a `FILES` en `sw.js` y a `PAGES` en las dos herramientas de navegador.
+4. Comprueba que el menú sigue cabiendo.
 
 ## Verificación con navegador
 
-- `tools/repaso-navegador.mjs` levanta su propio servidor y un Chrome o Edge sin ventana. Si no lo encuentra, usa la variable `CHROME=<ruta>`.
+- `tools/repaso-navegador.mjs` y `tools/pruebas-funciones.mjs` levantan su propio servidor y un Chrome o Edge sin ventana, con las piezas de `tools/navegador.mjs`. Para una prueba suelta: `node tools/pruebas-funciones.mjs bocadillo`.
+- Su servidor responde sin caché salvo que se pida (`web.http.cache = true`). Tenlo en cuenta: un fallo de caché no se ve sin eso.
+- Chrome limita las llamadas seguidas a `history.replaceState`: en un bucle, la URL deja de cambiar sin avisar. Si no lo encuentra, usa la variable `CHROME=<ruta>`.
 - Para capturas o pruebas a medida, usa Chrome con `--headless=new --remote-debugging-port=<puerto>` y el protocolo DevTools por WebSocket (Node 22+ trae `WebSocket` de serie).
   - Desactiva la caché: `Network.enable` y luego `Network.setCacheDisabled`. Si no, verás el JS antiguo después de editarlo.
   - Usa un perfil nuevo (`--user-data-dir`) si algo no cuadra.
@@ -303,5 +337,6 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Razas y clases | Warcraft Tavern |
 | Cambios de clase | notas de Blizzard de septiembre y diciembre de 2026 |
 | Iconos y mapas | Wowhead |
+| Fichas de objetos | Wowhead (Forever) y, de respaldo, wow-classic-items 2.0.1 (MIT) |
 
 Lo que no está confirmado está listado en la sección «Fiabilidad de los datos» del README: niveles sin verificar del instructor, ruta de los Skyborne, mazmorras nuevas y recetas de profesiones sin fuente. Actualiza esa sección si confirmas o cambias algo.

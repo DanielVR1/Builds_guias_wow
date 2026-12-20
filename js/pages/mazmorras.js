@@ -43,11 +43,12 @@
     box.innerHTML =
       "<h2>" + esc(d.name) + (d.isNew ? '<span class="tag-new">nueva</span>' : "") + "</h2>" +
       '<p class="meta">' + esc(d.en) + ". Niveles " + d.min + "–" + d.max + ". " + esc(d.where) + ". " + side + ".</p>" +
+      '<p class="meta">' + C.whLink({ es: d.name, en: d.en, own: d.isNew }, "Jefes, misiones y botín completo en Wowhead") + "</p>" +
       (d.isNew ? '<p class="meta">Mazmorra nueva de Forever: el rango de nivel es una estimación y el botín está por confirmar.</p>' : "") +
       '<p class="map-sub">Botín para ' + esc(C.cls().name + " de " + C.spec().name) + "</p>" +
       (loot.length
         ? '<ul class="items compact">' + loot.map(function (it) {
-            return '<li><span><span class="iname q-' + (it.q || "u") + '">' + esc(it.n) + "</span></span><span class=\"slot\">" + esc(it.s) + '</span><span class="note">' + esc(it.note) + "</span></li>";
+            return "<li><span>" + C.itemName(it) + "</span><span class=\"slot\">" + esc(it.s) + '</span><span class="note">' + esc(it.note) + "</span></li>";
           }).join("") + "</ul>"
         : '<p class="empty">Sin botín destacado registrado para tu rama en esta mazmorra.</p>');
   }
@@ -55,7 +56,7 @@
   C.onRender(function () {
     renderChart();
     $("raids").innerHTML = WF.raids.map(function (r) {
-      return "<li><b>" + esc(r.name) + "</b> <span>" + esc(r.en) + ". " + esc(r.where) + ".</span>" + (r.isNew ? '<span class="tag-new">nueva</span>' : "") + "</li>";
+      return "<li>" + C.whName({ es: r.name, en: r.en, own: r.isNew }, "<b>" + esc(r.name) + "</b>") + " <span>" + esc(r.en) + ". " + esc(r.where) + ".</span>" + (r.isNew ? '<span class="tag-new">nueva</span>' : "") + "</li>";
     }).join("");
   });
 
@@ -67,6 +68,14 @@
     renderChart();
   });
   $("onlyNew").addEventListener("change", renderChart);
+  C.onAnchor(function (kind, id) {
+    if (id === "bandas") { C.spot($("raids")); return; }
+    if (!WF.dungeons.some(function (d) { return d.id === id; })) return;
+    selected = id;
+    $("onlyNew").checked = false;
+    renderChart();
+    C.spot(C.byData("#chart [data-dng]", "dng", id));
+  });
 
   C.start();
 })();

@@ -101,7 +101,8 @@
     var ds = dungeonsIn(z.n);
     var html = '<div class="md-head"><h2>' + esc(z.n) + "</h2>" +
       '<p class="map-range">Niveles ' + (z.min === z.max ? z.min : z.min + "–" + z.max) + ' <span class="z-tag z-' + s + '">' + statusText[s] + "</span></p>" +
-      (selected ? "" : '<p class="md-hint">Tu zona actual. Pulsa otra en el mapa para verla.</p>') + "</div>";
+      (selected ? "" : '<p class="md-hint">Tu zona actual. Pulsa otra en el mapa para verla.</p>') +
+      '<p class="md-hint">' + C.whLink({ es: z.n, own: z.x === undefined }, "Misiones, PNJ y criaturas en Wowhead") + "</p></div>";
     if (z.area) {
       html += '<figure class="zone-img"><img src="' + M.zoneImg(z.area) + '" alt="Mapa de ' + esc(z.n) + '" loading="lazy" onerror="this.parentNode.classList.add(\'missing\')"><figcaption>Mapa de la zona en WoW Classic</figcaption></figure>';
     } else {
@@ -145,6 +146,11 @@
     if (b) { view = b.dataset.view; renderMap(); }
   });
 
+  C.onAnchor(function (kind, n) {
+    if (kind !== "zona" || !zoneByName(n)) return;
+    selected = n;
+    render();
+  });
   C.onRender(render);
   C.start();
 })();

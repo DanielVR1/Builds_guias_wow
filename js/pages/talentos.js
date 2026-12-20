@@ -54,9 +54,9 @@
   function split() { return trees().map(function (t, i) { return treeSpent(i); }).join(" / "); }
   function reqMet(t) { return !t.req || rank(t.req) >= findTalent(t.req).t.max; }
 
-  function canAdd(t, ti) {
+  function canAdd(t, ti, limit) {
     if (t.fv === "base" || rank(t.id) >= t.max) return false;
-    if (totalSpent() >= available()) return false;
+    if (totalSpent() >= (limit || available())) return false;
     if (treeSpent(ti) < t.r * ROW_COST) return false;
     return reqMet(t);
   }
@@ -91,7 +91,38 @@
     else if (data.mode === "final") data.pts = planPoints(60);
     else data.pts = custom || data.pts || {};
   }
+  /* Reparto libre recibido en un enlace: #puntos:a1.5-b2.3. Se reconstruye punto a punto con las reglas
+     del árbol, así que un enlace manipulado no puede dar un reparto imposible. Solo se guarda si lo editas. */
+  var sharedRead = false;
+  function readShared() {
+    var m = /^#puntos(?::|%3A)([\w.-]+)$/i.exec(location.hash);
+    if (sharedRead || !m) return false;
+    sharedRead = true;
+    var want = {}, moved = true;
+    m[1].split("-").forEach(function (p) { var q = p.split("."); want[q[0]] = parseInt(q[1], 10) || 0; });
+    data = { mode: "libre", pts: {} };
+    while (moved) {
+      moved = false;
+      trees().forEach(function (tree, ti) {
+        tree.talents.forEach(function (t) {
+          while (C.has(want, t.id) && rank(t.id) < want[t.id] && canAdd(t, ti, C.MAX - 9)) { data.pts[t.id] = rank(t.id) + 1; moved = true; }
+        });
+      });
+    }
+    if (!totalSpent()) return false;
+    C.toast("Reparto compartido. Si lo cambias, sustituye a tu reparto libre.");
+    return true;
+  }
+  function dropShared() {
+    if (/^#puntos/.test(location.hash)) try { history.replaceState(null, "", location.search); } catch (e) { /* file:// */ }
+  }
+  C.shareHash = function () {
+    var ids = data.mode === "libre" ? Object.keys(data.pts).filter(rank) : [];
+    return ids.length ? "#puntos:" + ids.map(function (id) { return id + "." + rank(id); }).join("-") : "";
+  };
+
   function save() {
+    dropShared();
     C.store.set(key(), data.mode === "libre" ? { mode: "libre", pts: data.pts } : { mode: data.mode });
   }
 
@@ -236,14 +267,22 @@
       : '<p class="empty">Aún no hay puntos gastados.</p>';
   }
 
+  /* «Talento A y Talento B»: cada talento que exista en el árbol, enlazado a Wowhead. */
+  function talLinks(text) {
+    return text.split(/( y |, )/).map(function (part) {
+      var t = byName(part);
+      return t ? C.whName({ es: t.n, en: t.en, own: t.fv === "nuevo" }, esc(part)) : esc(part);
+    }).join("");
+  }
+
   function renderKeyFlex() {
     var sp = spec();
     $("tpKey").innerHTML = '<dl class="keys">' + sp.keyTalents.map(function (k) {
       var first = byName(k.t.split(/ y |, /)[0]);
-      return "<dt>" + (first ? C.icon(first.i, "ico sm") : "") + esc(k.t) + ' <span class="k-tree">' + esc(k.tree) + "</span></dt><dd>" + esc(k.d) + "</dd>";
+      return "<dt>" + (first ? C.icon(first.i, "ico sm") : "") + "<span>" + talLinks(k.t) + "</span>" + ' <span class="k-tree">' + esc(k.tree) + "</span></dt><dd>" + esc(k.d) + "</dd>";
     }).join("") + "</dl>";
     $("tpFlex").innerHTML = '<p class="tp-lead">Cambios razonables al reparto de ' + esc(sp.name) + " según cómo juegues.</p><ul class=\"flex\">" + sp.flexTalents.map(function (k) {
-      return "<li><b>" + esc(k.t) + "</b><span><em>Cuándo:</em> " + esc(k.when) + "</span></li>";
+      return "<li><b>" + talLinks(k.t) + "</b><span><em>Cuándo:</em> " + esc(k.when) + "</span></li>";
     }).join("") + "</ul>";
   }
 
@@ -516,7 +555,7 @@
     if (k !== lastKey) {
       lastKey = k;
       tipFor = null;
-      load();
+      if (!readShared()) { dropShared(); load(); }
       renderIntro();
       renderKeyFlex();
     } else if (data.mode === "plan") {
@@ -530,6 +569,12 @@
       bind();
       openPanel(location.hash === "#rangos" ? "tpRanks" : "tpCalc", false);
       C.onRender(update);
+      C.onAnchor(function (kind, id) {
+        if (kind !== "talento") return;
+        openPanel("tpCalc", false);
+        var b = C.byData("#trees [data-id]", "id", id);
+        if (b) { C.spot(b); b.focus({ preventScroll: true }); }
+      });
     }
   };
 })();

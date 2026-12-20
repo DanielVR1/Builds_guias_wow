@@ -44,11 +44,42 @@
     });
   }
   function $(id) { return document.getElementById(id); }
+  /* Solo propiedades propias: la URL puede traer «constructor» y similares. */
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function fmt(n) { return n.toLocaleString("es-ES"); }
   function clamp(n) { return Math.min(MAX, Math.max(1, n | 0)); }
   function pct(lvl) { return ((lvl - 1) / (MAX - 1)) * 100; }
   function icon(name, cls, alt) {
     return '<img class="' + (cls || "ico") + '" src="' + WF.iconUrl(name) + '" alt="' + esc(alt || "") + '" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
+  }
+
+  /* ---------- Enlaces a Wowhead ---------- */
+
+  /* Página de Wowhead (Forever) de la que salen los datos. o = { id, type, es, en, own, list }.
+     Con identificador va directa a la ficha, en español. Sin él, al buscador: en español con el nombre oficial, y en
+     inglés si el nombre lo puso esta guía (novedades de Forever sin traducción oficial) o solo lo hay en inglés.
+     Con list («npcs»), a la lista filtrada por nombre: su buscador no encuentra nombres con apóstrofo como Ug'thok. */
+  var WOWHEAD = "https://www.wowhead.com/forever/";
+  var EXT_SVG = '<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+  var NEW_TAB = '<span class="sr"> (Wowhead, en otra pestaña)</span>';
+  function wowhead(o) {
+    if (o.id) return WOWHEAD + "es/" + (o.type || "item") + "=" + o.id;
+    var es = !!o.es && !o.own, name = encodeURIComponent(es ? o.es : o.en || o.es);
+    return WOWHEAD + (es ? "es/" : "") + (o.list ? o.list + "/name:" + name : "search?q=" + name);
+  }
+  /* Atributos del enlace: otra pestaña y sin contarle a Wowhead de qué página vienes. */
+  function whAttrs(o) { return 'href="' + esc(wowhead(o)) + '" target="_blank" rel="noopener noreferrer"'; }
+  /* Un nombre del juego como enlace. html ya va escapado. */
+  function whName(o, html, cls) { return '<a class="' + (cls || "wh-name") + '" ' + whAttrs(o) + ">" + html + NEW_TAB + "</a>"; }
+  /* Enlace pequeño con icono: «Ver en Wowhead» u otro texto que diga qué hay allí. */
+  function whLink(o, label) { return '<a class="wh-link" ' + whAttrs(o) + ">" + EXT_SVG + esc(label || "Ver en Wowhead") + NEW_TAB + "</a>"; }
+  /* Nombre de un objeto del equipo: enlace a su ficha y, si la página carga bocadillo.js, bocadillo al pasar el ratón.
+     Los consejos generales («Malla del Mono») no son un objeto concreto: sin nombre en inglés no llevan enlace. */
+  function itemName(it) {
+    var cls = "iname q-" + (it.q || "u"), data = ' data-obj="' + esc(it.n) + '"';
+    if (!it.en) return '<span class="' + cls + '"' + data + ' tabindex="0">' + esc(it.n) + "</span>";
+    var inf = WF.itemInfo && has(WF.itemInfo, it.en) ? WF.itemInfo[it.en] : null;
+    return '<a class="' + cls + '"' + data + " " + whAttrs({ id: inf && inf.id, en: it.en }) + ">" + esc(it.n) + NEW_TAB + "</a>";
   }
 
   var store = {
@@ -80,7 +111,7 @@
 
   function normalize(s) {
     var c = WF.classes[s.cls];
-    if (!c.specs[s.spec]) s.spec = c.defaultSpec;
+    if (!has(c.specs, s.spec)) s.spec = c.defaultSpec;
     if (!racesFor(s.cls, s.faction).length) s.faction = s.faction === "alianza" ? "horda" : "alianza";
     if (racesFor(s.cls, s.faction).indexOf(s.race) === -1) s.race = racesFor(s.cls, s.faction)[0];
     s.level = clamp(s.level);
@@ -90,7 +121,7 @@
   function loadState() {
     var q = new URLSearchParams(location.search);
     var cls = q.get("clase") || store.get("wf:cls", "cazador");
-    if (!WF.classes[cls]) cls = "cazador";
+    if (!has(WF.classes, cls)) cls = "cazador";
     var ch = charOf(cls);
     return normalize({
       cls: cls,
@@ -254,12 +285,20 @@
           '<input type="range" id="cbLevel" min="1" max="' + MAX + '" step="1" aria-label="Nivel del personaje (1 a ' + MAX + ')">' +
         "</div>" +
       "</div></div>" +
-      '<details class="news" id="news"><summary><i data-lucide="sparkles" aria-hidden="true"></i>Últimos cambios de Blizzard para tu clase</summary><ul id="newsList"></ul></details>';
+      '<div class="subbar"><details class="news" id="news"><summary><i data-lucide="sparkles" aria-hidden="true"></i>Últimos cambios de Blizzard para tu clase</summary><ul id="newsList"></ul></details>' +
+        '<div class="tools" id="tools"></div></div>' +
+      '<p class="render-error" id="renderError" role="alert" hidden>Una parte de esta página no se ha podido mostrar. Recarga la página. Si sigue igual, guarda una copia en «Tu progreso» y borra los datos de esta clase.</p>';      // los botones de #tools los pone ui.js
     bindShell();
   }
 
+  /* Grupo de la barra que tiene el foco: al repintar sus botones se perdería. */
+  function focusedGroup() {
+    var g = document.activeElement && document.activeElement.closest && document.activeElement.closest('.charbar [role="radiogroup"]');
+    return g && g.id;
+  }
+
   function renderShell() {
-    var c = cls();
+    var c = cls(), focusId = focusedGroup();
     document.body.dataset.class = state.cls;
     /* Páginas de una sola clase (Mascotas): fuera del menú para las demás clases, también estando en ella,
        para que el menú no cambie de ancho al pasar de una página a otra. */
@@ -267,19 +306,20 @@
       a.hidden = a.dataset.only !== state.cls;
     });
     $("cbClass").innerHTML = CLASS_ORDER.filter(function (k) { return WF.classes[k]; }).map(function (k) {
-      return '<button type="button" role="radio" class="cb-btn cls-' + k + '" data-cls="' + k + '" aria-checked="' + (k === state.cls) + '" title="' + esc(WF.classes[k].name) + '" aria-label="' + esc(WF.classes[k].name) + '">' +
+      return '<button type="button" role="radio" class="cb-btn cls-' + k + '" data-cls="' + k + '" aria-checked="' + (k === state.cls) + '" tabindex="' + (k === state.cls ? 0 : -1) + '" title="' + esc(WF.classes[k].name) + '" aria-label="' + esc(WF.classes[k].name) + '">' +
         icon(clsIcon(k)) + "<span>" + esc(WF.classes[k].name) + "</span></button>";
     }).join("");
     $("cbSpec").innerHTML = Object.keys(c.specs).map(function (k) {
       var sp = c.specs[k];
-      return '<button type="button" role="radio" class="cb-btn" data-spec="' + k + '" aria-checked="' + (k === state.spec) + '" title="' + esc(sp.name + ": " + sp.summary) + '" aria-label="' + esc(sp.name) + '">' +
+      return '<button type="button" role="radio" class="cb-btn" data-spec="' + k + '" aria-checked="' + (k === state.spec) + '" tabindex="' + (k === state.spec ? 0 : -1) + '" title="' + esc(sp.name + ": " + sp.summary) + '" aria-label="' + esc(sp.name) + '">' +
         icon(specIcon(k)) + "<span>" + esc(sp.name) + "</span></button>";
     }).join("");
     $("cbFaction").innerHTML = ["alianza", "horda"].map(function (f) {
       var ok = racesFor(state.cls, f).length > 0;
-      return '<button type="button" role="radio" class="cb-btn fac-' + f + '" data-faction="' + f + '" aria-checked="' + (f === state.faction) + '" title="' + WF.factions[f].name + (ok ? "" : ": tu clase no puede ser de esta facción") + '" aria-label="' + WF.factions[f].name + '"' + (ok ? "" : " disabled") + ">" +
+      return '<button type="button" role="radio" class="cb-btn fac-' + f + '" data-faction="' + f + '" aria-checked="' + (f === state.faction) + '" tabindex="' + (f === state.faction ? 0 : -1) + '" title="' + WF.factions[f].name + (ok ? "" : ": tu clase no puede ser de esta facción") + '" aria-label="' + WF.factions[f].name + '"' + (ok ? "" : " disabled") + ">" +
         icon(ICONS.faction[f]) + "<span>" + WF.factions[f].name + "</span></button>";
     }).join("");
+    if (focusId) $(focusId).querySelector('[aria-checked="true"]').focus();
     $("cbRace").innerHTML = '<span class="cb-race-cur">' + icon(ICONS.race[state.race]) + "<span>" + esc(WF.races[state.race].name) + "</span></span>" +
       '<svg class="cb-race-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>';
     $("cbRace").setAttribute("aria-label", "Raza: " + WF.races[state.race].name);
@@ -424,7 +464,14 @@
 
   function render(animate) {
     renderShell();
-    renderers.forEach(function (fn) { fn(state, animate); });
+    $("renderError").hidden = true;
+    renderers.forEach(function (fn) {
+      /* Un fallo en una parte no deja en blanco las demás. El error sigue saliendo en la consola. */
+      try { fn(state, animate); } catch (e) {
+        $("renderError").hidden = false;
+        setTimeout(function () { throw e; });
+      }
+    });
     persist();
     drawIcons();
   }
@@ -441,10 +488,37 @@
     render(true);
   }
 
+  /* ---------- Enlaces directos (#tipo:valor) ----------
+     Cada página dice con onAnchor() cómo enseñar lo que pide el ancla; spot() lo trae a la vista y lo señala. */
+  var anchorFn = null;
+
+  function openAnchor(hash) {
+    var h = (typeof hash === "string" ? hash : location.hash).slice(1);      // como escucha de eventos recibe el evento
+    if (!anchorFn || !h) return;
+    try { h = decodeURIComponent(h); } catch (e) { /* ancla mal escrita: se usa tal cual */ }
+    var i = h.indexOf(":");
+    anchorFn(i === -1 ? "" : h.slice(0, i), h.slice(i + 1));
+  }
+  window.addEventListener("hashchange", openAnchor);
+
+  function spot(el) {
+    if (!el) return;
+    function show() { el.scrollIntoView({ block: "center" }); }
+    show();
+    if (document.readyState !== "complete") window.addEventListener("load", show, { once: true });   // las fuentes mueven la página
+    el.classList.add("is-spot");
+    setTimeout(function () { el.classList.remove("is-spot"); }, 3000);
+  }
+  /* Elemento cuyo data-<clave> vale exactamente eso. */
+  function byData(sel, key, value) {
+    return Array.prototype.filter.call(document.querySelectorAll(sel), function (x) { return x.dataset[key] === value; })[0] || null;
+  }
+
   WF.core = {
     MAX: MAX, ICONS: ICONS, PAGES: PAGES,
     get state() { return state; },
-    store: store, esc: esc, fmt: fmt, pct: pct, icon: icon, $: $,
+    store: store, esc: esc, has: has, CLASS_ORDER: CLASS_ORDER, fmt: fmt, pct: pct, icon: icon, $: $,
+    wowhead: wowhead, whAttrs: whAttrs, whName: whName, whLink: whLink, itemName: itemName,
     cls: cls, spec: spec, racesFor: racesFor, clsIcon: clsIcon, specIcon: specIcon,
     segmentFor: segmentFor, segments: segments, hubOf: hubOf,
     talentFor: talentFor, rankAt: rankAt, nextTrainLevel: nextTrainLevel, spellsAt: spellsAt, prioOf: prioOf,
@@ -452,6 +526,9 @@
     query: query, setLevel: setLevel, drawIcons: drawIcons,
     setSpec: function (s) { if (cls().specs[s]) { state.spec = s; render(false); } },
     onRender: function (fn) { renderers.push(fn); },
-    start: function () { buildShell(); render(false); }
+    onAnchor: function (fn) { anchorFn = fn; }, openAnchor: openAnchor, spot: spot, byData: byData,
+    toast: function () {},       // ui.js pone el aviso de verdad
+    shareHash: null,             // la página puede añadir algo propio al enlace que se copia
+    start: function () { buildShell(); render(false); openAnchor(); }
   };
 })();

@@ -85,6 +85,10 @@
     return !!opts.all || r.prio === "clave";
   }
 
+  /* Habilidad a la que lleva un enlace directo: sale en la lista aunque los filtros la escondan. */
+  var linked = null;
+  function listed(r) { return visible(r) || r.key === linked; }
+
   function sum(list) { return list.reduce(function (a, r) { return a + (r.buyable ? r.cost : 0); }, 0); }
 
   function renderStats(all) {
@@ -129,7 +133,7 @@
       '<span class="sk-ico">' + C.icon(r.icon, "ico sk-img", "") + (r.rank > 1 ? '<span class="sk-rank">' + r.rank + "</span>" : "") +
         '<span class="sk-done" aria-hidden="true">' + CHECK_SVG + "</span></span>" +
       '<div class="sk-body">' +
-        '<p class="sk-name"><a href="https://www.wowhead.com/classic/search?q=' + encodeURIComponent(r.en) + '" target="_blank" rel="noopener" title="' + esc(r.en) + ' en Wowhead">' + esc(r.name) + "</a>" +
+        '<p class="sk-name">' + C.whName({ es: r.name, en: r.en, own: r.badges.indexOf("nueva") !== -1 }, esc(r.name)).replace("<a ", '<a title="' + esc(r.en) + ' en Wowhead" ') +
           r.badges.map(function (b) { return '<span class="badge b-' + b + '">' + BADGES[b].label + "</span>"; }).join("") + "</p>" +
         (meta.length ? '<p class="sk-meta">' + esc(meta.join(" · ")) + "</p>" : "") +
         (r.desc ? '<p class="sk-desc">' + esc(r.desc) + "</p>" : "") +
@@ -142,7 +146,7 @@
 
   function groupsOf(all) {
     var groups = {};
-    all.filter(visible).forEach(function (r) { (groups[r.lvl] = groups[r.lvl] || []).push(r); });
+    all.filter(listed).forEach(function (r) { (groups[r.lvl] = groups[r.lvl] || []).push(r); });
     Object.keys(groups).forEach(function (l) {
       groups[l].sort(function (a, b) {
         return (a.offBuild - b.offBuild) || (PRIO_RANK[a.prio] - PRIO_RANK[b.prio]) || a.name.localeCompare(b.name, "es");
@@ -186,7 +190,7 @@
 
   /* Las compradas se ocultan salvo que pidas verlas. */
   function shownCards(list) {
-    return opts.showBought ? list : list.filter(function (r) { return !r.bought; });
+    return opts.showBought ? list : list.filter(function (r) { return !r.bought || r.key === linked; });
   }
 
   function renderList(all) {
@@ -194,7 +198,7 @@
     var groups = groupsOf(all);
     var levels = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).filter(function (l) {
       if (opts.range === "todos" || opts.showBought) return true;
-      return l >= lvl || groups[l].some(function (r) { return !r.bought && !r.offBuild; });
+      return l >= lvl || groups[l].some(function (r) { return (!r.bought && !r.offBuild) || r.key === linked; });
     }).filter(function (l) { return shownCards(groups[l]).length > 0; });
     nextLvl = levels.filter(function (l) { return l > lvl; })[0] || null;
     $("skList").innerHTML = levels.length ? levels.map(function (l) {
@@ -302,7 +306,7 @@
   }
 
   function idsAt(l) {
-    return rows().filter(function (r) { return r.lvl === l && visible(r) && !r.offBuild; })
+    return rows().filter(function (r) { return r.lvl === l && listed(r) && !r.offBuild; })
       .map(function (r) { return r.id; });
   }
 
@@ -365,7 +369,20 @@
     li.querySelector("input").click();
   });
 
-  C.onRender(function () {
+  C.onAnchor(function (kind, key) {
+    if (kind !== "habilidad") return;
+    linked = key;
+    var mine = rows().filter(function (r) { return r.key === key; });
+    if (!mine.length) { linked = null; C.toast("Esa habilidad no es para tu raza o tu facción."); return; }
+    render();
+    /* El rango que toca: el último que ya puedes aprender o, si no, el primero. */
+    var now = mine.filter(function (r) { return r.lvl <= C.state.level; }).pop() || mine[0];
+    C.spot(C.byData("#skList [data-card]", "card", now.id));
+  });
+
+  var linkedFor = C.state.cls;
+  C.onRender(function (s) {
+    if (s.cls !== linkedFor) { linked = null; linkedFor = s.cls; }      // las claves son de cada clase
     clearTimeout(hideTimer);
     $("skUndo").hidden = true;
     render();

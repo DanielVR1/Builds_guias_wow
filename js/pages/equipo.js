@@ -5,8 +5,8 @@
   var WF = window.WF, C = WF.core, $ = C.$, esc = C.esc;
 
   function itemHtml(it) {
-    return "<li>" +
-      '<span><span class="iname q-' + (it.q || "u") + '">' + esc(it.n) + "</span>" + (it.en ? '<span class="ien">' + esc(it.en) + "</span>" : "") + "</span>" +
+    return '<li data-item="' + esc(it.n) + '">' +
+      "<span>" + C.itemName(it) + (it.en ? '<span class="ien">' + esc(it.en) + "</span>" : "") + "</span>" +
       '<span class="slot">' + esc(it.s) + "</span>" +
       '<span class="src">Dónde: <b>' + esc(it.src) + "</b></span>" +
       '<span class="note">' + esc(it.note) + "</span></li>";
@@ -35,5 +35,12 @@
     }).join("");
   });
 
+  C.onAnchor(function (kind, n) {
+    if (kind !== "objeto") return;
+    var li = C.byData("#gearAll [data-item]", "item", n);
+    if (!li) { C.toast("Ese objeto no es para tu rama o tu facción."); return; }
+    li.closest("details").open = true;
+    C.spot(li);
+  });
   C.start();
 })();

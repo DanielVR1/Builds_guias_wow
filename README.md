@@ -2,7 +2,7 @@
 
 **Guía de leveo del 1 al 60 para World of Warcraft: Forever.** Cubre las 9 clases y sus 27 ramas. Eliges tu personaje una vez y cada página te dice qué hacer a tu nivel.
 
-Web estática en español, pensada para escritorio. No tiene servidor propio, ni compilación, ni dependencias que instalar.
+Web estática en español, pensada para escritorio. Se puede instalar y usar sin conexión. No tiene servidor propio, ni compilación, ni dependencias que instalar.
 
 ---
 
@@ -15,6 +15,7 @@ Web estática en español, pensada para escritorio. No tiene servidor propio, ni
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Modificar y ampliar](#modificar-y-ampliar)
 - [Comprobar los cambios](#comprobar-los-cambios)
+- [Publicar](#publicar)
 - [Fiabilidad de los datos](#fiabilidad-de-los-datos)
 - [Créditos y avisos legales](#créditos-y-avisos-legales)
 
@@ -38,6 +39,11 @@ Web estática en español, pensada para escritorio. No tiene servidor propio, ni
 - **Mazmorras y bandas**, con el botín que te interesa.
 - **Mascotas del Cazador:** la mejor para tu nivel, las 18 familias y dónde domesticar cada habilidad.
 - **Profesiones:** las 12, del 1 al 300, con materiales, lista de la compra según tu habilidad, instructores, recetas nuevas, acampada, Favor del mercader y qué elegir con tu clase.
+- **Bocadillo de objeto:** pasa el ratón por cualquier objeto y verás su ficha de Forever (armadura, atributos, daño, efectos, precio) junto a dónde sale y por qué te interesa.
+- **Enlaces a Wowhead:** objetos, habilidades, talentos clave, zonas, mazmorras, bandas, mascotas e instructores llevan a su página de Wowhead (Forever, en español), de donde sale la información. Las misiones de cada zona y mazmorra están en la página de esa zona o mazmorra.
+- **Buscador (Ctrl + K):** habilidades y talentos de las 9 clases, zonas, mazmorras, equipo, profesiones, mascotas y niveles. No hace falta poner tildes y vale el nombre en inglés.
+- **Copiar enlace:** comparte la página con tu personaje y, en el modo libre de Talentos, con tu reparto.
+- **Tu progreso:** guarda una copia de tus datos, restáurala en otro ordenador o borra una clase.
 - **Cambios de Forever:** talentos nuevos o cambiados, novedades de Blizzard por clase y las razas Gnomo y Skyborne.
 
 ## Empezar
@@ -60,8 +66,11 @@ Necesita conexión a internet para cargar:
 | Fuentes Alegreya, Alegreya SC y Alegreya Sans | Google Fonts |
 | Iconos de la interfaz (Lucide 0.460) | unpkg |
 | Iconos y mapas del juego | CDN de Wowhead (`wow.zamimg.com`) |
+| Fichas de objetos | Servicio de bocadillos de Wowhead (`nether.wowhead.com`) |
 
-Sin conexión la web funciona igual, pero sin esas imágenes ni fuentes.
+Servida por HTTP, tras la primera visita funciona sin conexión: las 9 páginas quedan guardadas, y también los iconos, mapas y fichas que ya hayas visto. Abierta con doble clic también funciona sin conexión, pero sin esas imágenes ni fuentes. Si Wowhead no responde, el bocadillo enseña una ficha guardada de WoW Classic y lo avisa.
+
+**Privacidad:** no hay cuentas, cookies ni seguimiento. Todo se guarda en tu navegador.
 
 **Navegadores:** Chrome, Edge o Firefox recientes. El diseño es de ancho fijo (1280 px), solo para escritorio.
 
@@ -85,6 +94,8 @@ Toda la selección viaja en la URL, así que puedes compartir un enlace exacto:
 talentos.html?clase=brujo&rama=afliccion&faccion=horda&raza=orco&nivel=40
 ```
 
+También hay enlaces directos a un elemento: `habilidades.html#habilidad:<clave>`, `talentos.html#talento:<id>`, `mapa.html#zona:<nombre>`, `equipo.html#objeto:<nombre>`, `mazmorras.html#<id>` y `mascotas.html#familia:<nombre>`. El buscador los usa.
+
 En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` y `#favor` abren ese apartado.
 
 ## Cómo está hecha
@@ -103,10 +114,16 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 ```
 ├── index.html, mapa.html, talentos.html, habilidades.html,
 │   mascotas.html, profesiones.html, equipo.html, mazmorras.html, clase.html
+├── 404.html                  Página no encontrada
+├── sw.js                     Uso sin conexión (lista de archivos y estrategia de caché)
+├── manifest.webmanifest      Datos para instalar la web como aplicación
+├── img/                      Iconos de la aplicación e imagen que sale al compartir
 ├── css/
 │   └── styles.css            Todo el estilo; variables de diseño al principio
 ├── js/
 │   ├── core.js               Estado del personaje, cabecera, barra de personaje y consultas comunes
+│   ├── ui.js                 Buscador, copiar enlace, Tu progreso, ayuda, atajos y avisos
+│   ├── bocadillo.js          Bocadillo con los detalles de un objeto
 │   ├── pages/                Un archivo por página (plan.js es index.html; entrenador.js va en talentos.html)
 │   └── data/
 │       ├── world.js          Razas, curva de XP, rutas, farmeo, mazmorras, bandas y novedades
@@ -116,12 +133,19 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 │       ├── pets.js           Mascotas del Cazador
 │       ├── professions.js    Profesiones: fichas, recomendaciones, acampada, Favor y Legado
 │       ├── prof-rutas.js     Profesiones: rutas, compra, instructores y nombres de objetos
+│       ├── objetos.js        Identificadores y fichas de respaldo de los objetos (generado)
 │       ├── map.js            Posición de cada zona sobre el mapa del mundo
 │       └── clases/           Las otras siete clases, cada una en un archivo autocontenido
 │           └── guerrero.js, picaro.js, sacerdote.js, chaman.js, mago.js, brujo.js, druida.js
 ├── tools/
 │   ├── validar-datos.js      Comprueba la coherencia de los datos de todas las clases
-│   └── repaso-navegador.mjs  Abre todas las páginas con todas las clases y busca errores
+│   ├── repaso-navegador.mjs  Abre todas las páginas con todas las clases y busca errores
+│   ├── pruebas-funciones.mjs Prueba cada función: buscador, copia de seguridad, bocadillo, sin conexión…
+│   ├── navegador.mjs         Servidor y Chrome sin ventana que usan las dos anteriores
+│   ├── objetos.mjs           Genera js/data/objetos.js
+│   └── publicar.mjs          Prepara la web para una dirección: canonical, sitemap y robots
+├── docs/                     Prompt y plan de mejora
+├── .github/workflows/        Comprobaciones automáticas al subir cambios
 ├── CLAUDE.md                 Guía técnica detallada para asistentes de IA (y personas)
 └── README.md
 ```
@@ -137,7 +161,7 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 | Añadir o corregir una habilidad del instructor | `WF.trainer.<clase>`: `info` describe la habilidad y `train` dice a qué nivel se aprende cada rango |
 | Cambiar qué habilidades son las mejores de una rama | `p` y `sp` de la habilidad en `WF.trainer.<clase>.info`: salen de entrada las que son `clave` para esa rama |
 | Limitar una habilidad a una raza o a una facción | `race: ["enano"]` en `info`, o `"a"` / `"h"` en la quinta columna de `train` |
-| Añadir un objeto | `gear` de la clase. Admite `specs: [...]` y `faction: "horda"` para limitarlo |
+| Añadir un objeto | `gear` de la clase. Admite `specs: [...]` y `faction: "horda"` para limitarlo. Para que su bocadillo tenga ficha, pon su nombre en inglés en `en` y ejecuta `tools/objetos.mjs` |
 | Cambiar la ruta de leveo | `WF.routes` en `world.js`. Los tramos pueden ser de una raza (`races`) |
 | Cambiar un texto o consejo de una profesión | `WF.profs` en `professions.js`. Los objetos se citan como `@{Nombre en inglés}` |
 | Corregir la ruta de una profesión | `WF.profRoutes.<profesión>.steps` en `prof-rutas.js`, y su `shop` si cambian los materiales |
@@ -148,18 +172,29 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 
 ## Comprobar los cambios
 
-Requisitos: Node 22 o posterior y, para el segundo comando, Chrome o Edge instalado.
+Requisitos: Node 22 o posterior y, para los que abren la web, Chrome o Edge instalado.
 
 ```bash
 node tools/validar-datos.js          # coherencia de los datos (todas las clases)
 node tools/validar-datos.js druida   # solo una clase
 node tools/repaso-navegador.mjs      # 9 clases × 9 páginas en un navegador sin ventana
+node tools/pruebas-funciones.mjs     # cada función de la web
 ```
 
 - **`validar-datos.js`** revisa cada reparto nivel a nivel: puntos por fila, requisitos, rangos máximos y que vaya del 10 al 60 sin huecos. También revisa las celdas y flechas de los árboles, las razas, el equipo, el instructor y las profesiones (rutas sin huecos y lista de la compra igual a la suma de materiales).
 - **`repaso-navegador.mjs`** detecta errores de JavaScript, archivos que no cargan, textos `undefined` o `NaN`, páginas vacías y la barra de personaje partida en dos filas.
 
-Los dos salen con código 1 si encuentran algún problema. Ejecútalos antes de dar un cambio por bueno.
+- **`pruebas-funciones.mjs`** usa la web como un jugador: busca, comparte, restaura una copia, abre bocadillos, imprime y apaga el servidor para comprobar el uso sin conexión.
+
+Los tres salen con código 1 si encuentran algún problema. Ejecútalos antes de dar un cambio por bueno. GitHub los repite al subir cambios.
+
+## Publicar
+
+La web es estática: basta con subir la carpeta a cualquier alojamiento. Antes, indica la dirección final para que los buscadores y las vistas previas al compartir la usen:
+
+```bash
+node tools/publicar.mjs https://ejemplo.com/bitacora/
+```
 
 ## Fiabilidad de los datos
 
@@ -174,6 +209,7 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 | Mejores habilidades por rama | Selección propia: las que usan la ruta, los consejos y el reparto de cada rama |
 | Instructor | Lista de Forever de method.gg. Sin verificar: Paladín del nivel 50 al 60 y Druida del 43 al 60. Algunos precios de esa fuente van desplazados un nivel |
 | Objetos | Base Classic. Algunos nombres en español son traducción propia: busca por el nombre en inglés que aparece debajo |
+| Fichas de objetos | Wowhead, con datos de Forever. Sin respuesta, wow-classic-items 2.0.1: datos de WoW Classic traducidos, sin los efectos que no valen para Forever. 162 objetos no tienen ficha (nuevos de Forever, estaciones de acampada y encantamientos) |
 | Talentos nuevos de Forever | Nombres en español propios hasta que haya traducción oficial |
 | Razas y clases | Combinaciones de Warcraft Tavern. No está confirmado adónde lleva el barco de los Skyborne al salir de Zephras Isle |
 | Mazmorras nuevas | Las 9 llevan rango de nivel y ubicación estimados |
@@ -187,4 +223,5 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 
 - Iconos y mapas del juego © Blizzard Entertainment, servidos desde Wowhead. World of Warcraft es una marca de Blizzard Entertainment. Este es un proyecto de fans, sin ánimo de lucro y sin relación con Blizzard.
 - Datos de referencia: Wowhead, Icy Veins, ConquestCapped, Forever Hispano, WoW Forever Tools, method.gg, metabot.gg, zockify.com, guiahunterbm.com, wowtbc.gg, gamer-guides.com y Warcraft Tavern.
+- Fichas de respaldo de los objetos: [wow-classic-items](https://github.com/Nakroma/wow-classic-items), de Nakroma (licencia MIT).
 - Tipografías Alegreya (SIL Open Font License) e iconos Lucide (licencia ISC).

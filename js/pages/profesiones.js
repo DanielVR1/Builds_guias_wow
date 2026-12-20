@@ -36,11 +36,12 @@
 
   /* ---------- Piezas comunes ---------- */
 
-  /* Objeto del juego: icono y nombre en español; el nombre en inglés queda en el título. */
+  /* Objeto del juego: icono y nombre en español, enlace a su ficha de Wowhead; el resto de detalles, en su bocadillo (bocadillo.js). */
   function item(en, text) {
     var it = IT[en];
     if (!it) return esc(text || en);
-    return '<span class="it' + (it[2] ? " q-" + it[2] : "") + '" title="' + esc(en) + '">' + C.icon(it[1], "ico xs") + esc(text || it[0]) + "</span>";
+    var inf = C.has(WF.itemInfo, en) ? WF.itemInfo[en] : null;
+    return C.whName({ id: inf && inf.id, en: en }, C.icon(it[1], "ico xs") + esc(text || it[0]), "it" + (it[2] ? " q-" + it[2] : "")).replace("<a ", '<a data-obj="' + esc(en) + '" ');
   }
   /* Texto de datos con referencias @{English name} o @{English name|texto}. */
   function rich(s) {
@@ -258,7 +259,7 @@
         var l = g[1].filter(function (t) { return all || visible(t); });
         return '<h3 class="sub">' + esc(g[0]) + "</h3>" + (l.length ? table(["Nombre", "Lugar", "Coordenadas"], l.map(function (t) {
           var f = t[1] === "a" ? "alianza" : "horda";
-          return [esc(t[0]) + (all && t[1] !== "b" ? ' <span class="fac fac-' + f + '" title="' + WF.factions[f].name + '">' + (t[1] === "a" ? "A" : "H") + "</span>" : ""), esc(t[2]), '<span class="pf-xy">' + esc(t[3]) + "</span>"];
+          return [C.whName({ en: t[0], list: "npcs" }, esc(t[0])) + (all && t[1] !== "b" ? ' <span class="fac fac-' + f + '" title="' + WF.factions[f].name + '">' + (t[1] === "a" ? "A" : "H") + "</span>" : ""), esc(t[2]), '<span class="pf-xy">' + esc(t[3]) + "</span>"];
         }), "pf-trainers") : '<p class="empty">Ninguno para tu facción en este rango.</p>');
       }).join("");
   }

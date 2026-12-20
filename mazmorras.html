@@ -6,6 +6,13 @@
   <title>Mazmorras: Bitácora de Leveo</title>
   <meta name="description" content="Mazmorras de WoW: Forever del 1 al 60 con su rango de nivel, ubicación y botín para tu rama.">
   <meta name="theme-color" content="#12100d">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Bitácora de Leveo">
+  <meta property="og:title" content="Mazmorras: Bitácora de Leveo">
+  <meta property="og:description" content="Mazmorras de WoW: Forever del 1 al 60 con su rango de nivel, ubicación y botín para tu rama.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +23,7 @@
   <link rel="expect" href="#ready" blocking="render">
 </head>
 <body data-page="mazmorras" data-title="Mazmorras" data-class="cazador">
+  <noscript><p class="noscript">La Bitácora necesita JavaScript para montar tu guía. Actívalo en el navegador y recarga la página.</p></noscript>
   <div id="shell"></div>
   <main id="main" class="page">
     <section class="dungeons" aria-labelledby="dng-chart-title">
@@ -40,7 +48,7 @@
   </main>
 
 
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
   <script src="js/data/world.js"></script>
   <script src="js/data/classes.js"></script>
   <script src="js/data/talents.js"></script>
@@ -54,6 +62,9 @@
   <script src="js/data/clases/brujo.js"></script>
   <script src="js/data/clases/druida.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/objetos.js"></script>
+  <script src="js/bocadillo.js"></script>
   <script src="js/pages/mazmorras.js"></script>
   <div id="ready" hidden></div>
 </body>

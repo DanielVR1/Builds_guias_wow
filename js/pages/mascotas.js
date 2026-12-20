@@ -65,7 +65,7 @@
     $("petDetail").innerHTML =
       '<div class="pd-head">' + C.icon(FAM_ICON[p.fam], "ico lg") + "<div><h3>#" + p.rank + " " + esc(p.n) + "</h3>" +
       '<p class="muted">' + esc(p.fam) + ", nivel " + p.lvl + ". " + esc(p.kind) + (p.forever ? ". Solo en Forever" : "") + "</p></div>" +
-      '<code class="pd-macro" title="Macro para buscarlo">/tar ' + esc(p.n) + "</code></div>" +
+      '<div class="pd-links"><code class="pd-macro" title="Macro para buscarlo">/tar ' + esc(p.n) + "</code>" + C.whLink({ es: p.n, list: "npcs" }) + "</div></div>" +
       '<div class="pd-grid"><div>' +
         '<dl class="pd-facts">' +
           "<dt>Dónde</dt><dd>" + esc(p.zone) + ". " + esc(p.where) + "</dd>" +
@@ -83,7 +83,7 @@
 
   function renderFamilies() {
     $("petFam").innerHTML = P.families.map(function (f) {
-      return '<div class="fam-card">' + C.icon(f.i, "ico lg") + '<div><p class="fam-n">' + esc(f.n) + (f.fv ? '<span class="tag-new">' + esc(f.fv) + "</span>" : "") + "</p>" +
+      return '<div class="fam-card" data-fam="' + esc(f.n) + '">' + C.icon(f.i, "ico lg") + '<div><p class="fam-n">' + esc(f.n) + (f.fv ? '<span class="tag-new">' + esc(f.fv) + "</span>" : "") + "</p>" +
         '<p><button type="button" class="chip-ab" data-ab="' + esc(f.ab) + '">' + esc(f.ab) + "</button> solo " + esc(f.n.toLowerCase()) + "</p>" +
         '<p class="muted">' + esc(f.d) + '</p><p class="fam-diet">Come: ' + esc(f.diet.toLowerCase()) + "</p></div></div>";
     }).join("");
@@ -162,6 +162,9 @@
     if (t) { var b = document.querySelector('#cbClass [data-cls="cazador"]'); if (b) b.click(); }
   });
 
+  C.onAnchor(function (kind, n) {
+    if (kind === "familia") C.spot(C.byData("#petFam [data-fam]", "fam", n));
+  });
   C.onRender(render);
   C.start();
 })();
