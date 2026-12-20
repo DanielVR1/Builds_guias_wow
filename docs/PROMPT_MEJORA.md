@@ -47,7 +47,7 @@ Aplica las fases en orden. Reutiliza los componentes y variables de css/styles.c
 a mano. No toques los datos del juego. Si una mejora resulta no merecer la pena, dilo en el plan.
 
 # Paso 4. Verificación
-- node --check en cada JS tocado, node tools/validar-datos.js y node tools/repaso-navegador.mjs.
+- node --check en cada JS tocado, node tools/datos/validar-datos.js y node tools/pruebas/repaso-navegador.mjs.
 - Una prueba automática por cada función nueva, en navegador real.
 - Comprobación con file://, sin conexión y con el teclado.
 - Capturas a 1366 px.

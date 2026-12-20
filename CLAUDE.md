@@ -18,13 +18,34 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 4. **Escapar siempre los textos de datos** al construir HTML: `C.esc(texto)`. Las páginas generan HTML con cadenas e `innerHTML`.
 5. **Comprobar antes de dar algo por terminado:**
    ```bash
-   node --check js/core.js            # y cada archivo JS que hayas tocado
-   node tools/validar-datos.js        # 0 errores
-   node tools/repaso-navegador.mjs    # 81 de 81 páginas sin problemas
-   node tools/pruebas-funciones.mjs   # todas las pruebas correctas
+   node --check js/core/core.js            # y cada archivo JS que hayas tocado
+   node tools/datos/validar-datos.js        # 0 errores
+   node tools/pruebas/repaso-navegador.mjs    # 81 de 81 páginas sin problemas
+   node tools/pruebas/pruebas-funciones.mjs   # todas las pruebas correctas
    ```
    Si cambias o añades una función, cambia o añade su prueba.
    Para cambios visuales, mira además una captura o el navegador de verdad.
+
+## Dónde va cada cosa
+
+| Carpeta | Contenido |
+| --- | --- |
+| Raíz | Las 9 páginas HTML, `404.html`, `sw.js`, `manifest.webmanifest`, `README.md` y este archivo |
+| `css/` | `styles.css` |
+| `img/` | Iconos de la aplicación e imagen para compartir |
+| `js/core/` | `core.js`, `ui.js` y `bocadillo.js`: lo que comparten todas las páginas |
+| `js/pages/` | Un archivo por página |
+| `js/data/mundo/` | `world.js` y `map.js` |
+| `js/data/cazador-paladin/` | `classes.js`, `talents.js`, `spells.js` y `pets.js` |
+| `js/data/clases/` | Las otras siete clases |
+| `js/data/profesiones/` | `professions.js` y `prof-rutas.js` |
+| `js/data/objetos.js` | Generado con `tools/datos/objetos.mjs` |
+| `tools/datos/` | `validar-datos.js` y `objetos.mjs` |
+| `tools/pruebas/` | `repaso-navegador.mjs`, `pruebas-funciones.mjs` y `navegador.mjs` |
+| `tools/publicar.mjs` | Prepara la web para una dirección |
+| `docs/` | Prompt y plan de mejora |
+
+**Las páginas HTML y `sw.js` se quedan en la raíz a propósito.** Las direcciones que la gente ya ha compartido (`talentos.html?clase=…`) no deben cambiar, y un *service worker* solo controla las páginas de su carpeta y de las de debajo. Si mueves un archivo, actualiza sus `<script>`, `FILES` de `sw.js`, las herramientas de `tools/` y este documento, y pasa las comprobaciones.
 
 ## Arquitectura
 
@@ -32,19 +53,19 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 
 ```html
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>  <!-- iconos de interfaz -->
-<script src="js/data/world.js"></script>      <!-- crea window.WF; razas, rutas, mazmorras… -->
-<script src="js/data/classes.js"></script>    <!-- WF.classes = { cazador, paladin } -->
-<script src="js/data/talents.js"></script>    <!-- WF.iconUrl, WF.talentTrees = { cazador, paladin } -->
-<script src="js/data/map.js"></script>
-<script src="js/data/spells.js"></script>     <!-- WF.trainer.cazador / .paladin -->
+<script src="js/data/mundo/world.js"></script>      <!-- crea window.WF; razas, rutas, mazmorras… -->
+<script src="js/data/cazador-paladin/classes.js"></script>    <!-- WF.classes = { cazador, paladin } -->
+<script src="js/data/cazador-paladin/talents.js"></script>    <!-- WF.iconUrl, WF.talentTrees = { cazador, paladin } -->
+<script src="js/data/mundo/map.js"></script>
+<script src="js/data/cazador-paladin/spells.js"></script>     <!-- WF.trainer.cazador / .paladin -->
 <script src="js/data/clases/guerrero.js"></script>  <!-- … y picaro, sacerdote, chaman, mago, brujo, druida -->
-<script src="js/core.js"></script>            <!-- WF.core -->
-<script src="js/ui.js"></script>              <!-- buscador, progreso, ayuda; necesita core.js y va antes de la página -->
+<script src="js/core/core.js"></script>            <!-- WF.core -->
+<script src="js/core/ui.js"></script>              <!-- buscador, progreso, ayuda; necesita core.js y va antes de la página -->
 <script src="js/pages/<página>.js"></script>  <!-- registra su pintado y llama a C.start() -->
 <div id="ready" hidden></div>
 ```
 
-`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables»), `mascotas.html` carga `js/data/pets.js`, y `profesiones.html`, `js/data/professions.js` y `js/data/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/bocadillo.js` justo después de `ui.js`.
+`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables»), `mascotas.html` carga `js/data/cazador-paladin/pets.js`, y `profesiones.html`, `js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/core/bocadillo.js` justo después de `ui.js`.
 
 **Todo archivo nuevo de la web va también en `FILES` de `sw.js`**, o no funcionará sin conexión. Lo comprueba `pruebas-funciones.mjs`.
 
@@ -68,7 +89,7 @@ El proyecto empezó con solo esas dos clases. Sus datos están repartidos en `cl
 
 Cualquier cambio en la barra de personaje (clase, rama, facción, raza o nivel) vuelve a llamar a **todas** las funciones registradas. No guardes estado derivado entre pintados: recalcúlalo.
 
-### `WF.core` (en `js/core.js`)
+### `WF.core` (en `js/core/core.js`)
 
 | Miembro | Uso |
 | --- | --- |
@@ -196,15 +217,15 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 - `q` es la calidad: `c` (común), `u` (poco común), `r` (raro) o `e` (épico). Se pinta con las clases CSS `.q-*`.
 - `mazmorras.js` reúne el botín de cada mazmorra buscando su nombre dentro de `src`: escribe el nombre de la mazmorra igual que en `WF.dungeons`.
 
-### Bocadillo de objeto (`js/bocadillo.js` y `js/data/objetos.js`)
+### Bocadillo de objeto (`js/core/bocadillo.js` y `js/data/objetos.js`)
 
 - Cualquier elemento con `data-obj` abre el bocadillo al pasar el ratón: el nombre en español (`n`) para el equipo de la clase y el inglés para `WF.profItems`. Si el objeto tiene nombre en inglés, es además un enlace a su ficha de Wowhead (`C.itemName()` en el equipo, `item()` en Profesiones). Los consejos generales («Malla del Mono») no son un objeto: van sin enlace y con `tabindex="0"`.
 - La ficha se pide a `nether.wowhead.com/forever/tooltip/item/<id>?locale=6` (español, datos de Forever). Si falla o tarda más de 4 s, sale la de `objetos.js`, con su aviso.
 - **La respuesta de Wowhead se lee como texto y se vuelve a escribir.** No metas nunca su HTML en la página.
-- `objetos.js` se genera con `node tools/objetos.mjs <data.json de wow-classic-items 2.0.1>`. No se edita a mano. Repítelo al añadir objetos con nombre en inglés. Los conjuntos van en `SETS`, dentro de esa herramienta.
+- `objetos.js` se genera con `node tools/datos/objetos.mjs <data.json de wow-classic-items 2.0.1>`. No se edita a mano. Repítelo al añadir objetos con nombre en inglés. Los conjuntos van en `SETS`, dentro de esa herramienta.
 - El catálogo viene de un cliente posterior a Classic: los efectos con índices (golpe, crítico, temple) y los bonus de conjunto se quitan a propósito.
 
-### Profesiones (`js/data/professions.js` y `js/data/prof-rutas.js`)
+### Profesiones (`js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`)
 
 `professions.js` (`WF.profs`) tiene los textos, escritos a mano. `prof-rutas.js` tiene las tablas largas.
 
@@ -217,7 +238,7 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
   - `shop`: `["Material", cantidad, "v" | "s"]` (vendedor o subasta). Tiene que ser la suma exacta de los materiales de `steps` que no fabricas tú; lo comprueba el validador.
   - `trainers`: `["Rangos", [["Nombre", "a" | "h" | "b", "Lugar", "x, y"], …]]`.
 
-### Mundo (`js/data/world.js`)
+### Mundo (`js/data/mundo/world.js`)
 
 - `WF.races` lleva el nombre, la facción y la zona inicial. `WF.factions` y `WF.xpToNext` también están aquí.
 - `WF.routes` tiene tres listas: `alianza`, `horda` y `shared`, esta última desde el nivel 30. Cada tramo es `{ from, to, races?, zones, hub, steps }`, y `zones` usa los nombres de `WF.map.zones`.
@@ -314,7 +335,7 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 
 ## Verificación con navegador
 
-- `tools/repaso-navegador.mjs` y `tools/pruebas-funciones.mjs` levantan su propio servidor y un Chrome o Edge sin ventana, con las piezas de `tools/navegador.mjs`. Para una prueba suelta: `node tools/pruebas-funciones.mjs bocadillo`.
+- `tools/pruebas/repaso-navegador.mjs` y `tools/pruebas/pruebas-funciones.mjs` levantan su propio servidor y un Chrome o Edge sin ventana, con las piezas de `tools/pruebas/navegador.mjs`. Para una prueba suelta: `node tools/pruebas/pruebas-funciones.mjs bocadillo`.
 - Su servidor responde sin caché salvo que se pida (`web.http.cache = true`). Tenlo en cuenta: un fallo de caché no se ve sin eso.
 - Chrome limita las llamadas seguidas a `history.replaceState`: en un bucle, la URL deja de cambiar sin avisar. Si no lo encuentra, usa la variable `CHROME=<ruta>`.
 - Para capturas o pruebas a medida, usa Chrome con `--headless=new --remote-debugging-port=<puerto>` y el protocolo DevTools por WebSocket (Node 22+ trae `WebSocket` de serie).

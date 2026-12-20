@@ -121,28 +121,21 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 ├── css/
 │   └── styles.css            Todo el estilo; variables de diseño al principio
 ├── js/
-│   ├── core.js               Estado del personaje, cabecera, barra de personaje y consultas comunes
-│   ├── ui.js                 Buscador, copiar enlace, Tu progreso, ayuda, atajos y avisos
-│   ├── bocadillo.js          Bocadillo con los detalles de un objeto
+│   ├── core/
+│   │   ├── core.js           Estado del personaje, cabecera, barra de personaje y consultas comunes
+│   │   ├── ui.js             Buscador, copiar enlace, Tu progreso, ayuda, atajos y avisos
+│   │   └── bocadillo.js      Bocadillo con los detalles de un objeto
 │   ├── pages/                Un archivo por página (plan.js es index.html; entrenador.js va en talentos.html)
 │   └── data/
-│       ├── world.js          Razas, curva de XP, rutas, farmeo, mazmorras, bandas y novedades
-│       ├── classes.js        Cazador y Paladín: ramas, repartos, consejos y equipo
-│       ├── talents.js        Árboles de talentos de Cazador y Paladín
-│       ├── spells.js         Instructor de Cazador y Paladín
-│       ├── pets.js           Mascotas del Cazador
-│       ├── professions.js    Profesiones: fichas, recomendaciones, acampada, Favor y Legado
-│       ├── prof-rutas.js     Profesiones: rutas, compra, instructores y nombres de objetos
-│       ├── objetos.js        Identificadores y fichas de respaldo de los objetos (generado)
-│       ├── map.js            Posición de cada zona sobre el mapa del mundo
-│       └── clases/           Las otras siete clases, cada una en un archivo autocontenido
-│           └── guerrero.js, picaro.js, sacerdote.js, chaman.js, mago.js, brujo.js, druida.js
+│       ├── mundo/            world.js (razas, curva de XP, rutas, farmeo, mazmorras, bandas, novedades) y map.js (zonas sobre el mapa)
+│       ├── cazador-paladin/  classes.js (ramas, repartos, consejos y equipo), talents.js, spells.js y pets.js (mascotas)
+│       ├── clases/           Las otras siete clases, cada una en un archivo autocontenido
+│       │   └── guerrero.js, picaro.js, sacerdote.js, chaman.js, mago.js, brujo.js, druida.js
+│       ├── profesiones/      professions.js (fichas, recomendaciones, acampada, Favor y Legado) y prof-rutas.js (rutas, compra, instructores)
+│       └── objetos.js        Identificadores y fichas de respaldo de los objetos (generado)
 ├── tools/
-│   ├── validar-datos.js      Comprueba la coherencia de los datos de todas las clases
-│   ├── repaso-navegador.mjs  Abre todas las páginas con todas las clases y busca errores
-│   ├── pruebas-funciones.mjs Prueba cada función: buscador, copia de seguridad, bocadillo, sin conexión…
-│   ├── navegador.mjs         Servidor y Chrome sin ventana que usan las dos anteriores
-│   ├── objetos.mjs           Genera js/data/objetos.js
+│   ├── datos/                validar-datos.js (coherencia de los datos) y objetos.mjs (genera js/data/objetos.js)
+│   ├── pruebas/              repaso-navegador.mjs, pruebas-funciones.mjs y navegador.mjs (servidor y Chrome sin ventana que usan los dos primeros)
 │   └── publicar.mjs          Prepara la web para una dirección: canonical, sitemap y robots
 ├── docs/                     Prompt y plan de mejora
 ├── .github/workflows/        Comprobaciones automáticas al subir cambios
@@ -161,11 +154,11 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 | Añadir o corregir una habilidad del instructor | `WF.trainer.<clase>`: `info` describe la habilidad y `train` dice a qué nivel se aprende cada rango |
 | Cambiar qué habilidades son las mejores de una rama | `p` y `sp` de la habilidad en `WF.trainer.<clase>.info`: salen de entrada las que son `clave` para esa rama |
 | Limitar una habilidad a una raza o a una facción | `race: ["enano"]` en `info`, o `"a"` / `"h"` en la quinta columna de `train` |
-| Añadir un objeto | `gear` de la clase. Admite `specs: [...]` y `faction: "horda"` para limitarlo. Para que su bocadillo tenga ficha, pon su nombre en inglés en `en` y ejecuta `tools/objetos.mjs` |
+| Añadir un objeto | `gear` de la clase. Admite `specs: [...]` y `faction: "horda"` para limitarlo. Para que su bocadillo tenga ficha, pon su nombre en inglés en `en` y ejecuta `tools/datos/objetos.mjs` |
 | Cambiar la ruta de leveo | `WF.routes` en `world.js`. Los tramos pueden ser de una raza (`races`) |
 | Cambiar un texto o consejo de una profesión | `WF.profs` en `professions.js`. Los objetos se citan como `@{Nombre en inglés}` |
 | Corregir la ruta de una profesión | `WF.profRoutes.<profesión>.steps` en `prof-rutas.js`, y su `shop` si cambian los materiales |
-| Poner una zona en el mapa | `js/data/map.js`: coordenadas en píxeles sobre el mapa de 1022 × 668 |
+| Poner una zona en el mapa | `js/data/mundo/map.js`: coordenadas en píxeles sobre el mapa de 1022 × 668 |
 | Añadir una novedad de Blizzard | `WF.news` en `world.js`, con `cls` para una sola clase |
 
 **Para escribir textos:** van en español de España, con todas sus tildes, tuteando al jugador y con frases cortas. Los nombres del juego van en su traducción oficial al español, y el nombre en inglés se guarda en el campo `en`.
@@ -175,10 +168,10 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 Requisitos: Node 22 o posterior y, para los que abren la web, Chrome o Edge instalado.
 
 ```bash
-node tools/validar-datos.js          # coherencia de los datos (todas las clases)
-node tools/validar-datos.js druida   # solo una clase
-node tools/repaso-navegador.mjs      # 9 clases × 9 páginas en un navegador sin ventana
-node tools/pruebas-funciones.mjs     # cada función de la web
+node tools/datos/validar-datos.js          # coherencia de los datos (todas las clases)
+node tools/datos/validar-datos.js druida   # solo una clase
+node tools/pruebas/repaso-navegador.mjs      # 9 clases × 9 páginas en un navegador sin ventana
+node tools/pruebas/pruebas-funciones.mjs     # cada función de la web
 ```
 
 - **`validar-datos.js`** revisa cada reparto nivel a nivel: puntos por fila, requisitos, rangos máximos y que vaya del 10 al 60 sin huecos. También revisa las celdas y flechas de los árboles, las razas, el equipo, el instructor y las profesiones (rutas sin huecos y lista de la compra igual a la suma de materiales).

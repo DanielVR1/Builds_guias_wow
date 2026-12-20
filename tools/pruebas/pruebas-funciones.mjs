@@ -3,8 +3,8 @@
  * bocadillo de objeto, teclado, impresión, uso sin conexión, file:// y herramienta de publicación.
  *
  * Uso, desde la carpeta del proyecto (Node 22 o posterior y Google Chrome o Edge instalado):
- *   node tools/pruebas-funciones.mjs              todas
- *   node tools/pruebas-funciones.mjs bocadillo    solo las que llevan ese texto en el nombre
+ *   node tools/pruebas/pruebas-funciones.mjs              todas
+ *   node tools/pruebas/pruebas-funciones.mjs bocadillo    solo las que llevan ese texto en el nombre
  *
  * Las fichas de Wowhead se simulan: así el resultado no depende de su servidor. Sale con código 1 si algo falla.
  */
@@ -471,11 +471,11 @@ test("Sin conexión: las 9 páginas abren, y con red manda la versión nueva", a
   web.http.cache = true;      // como GitHub Pages: diez minutos de caché
   await p.goto("index.html" + MAGO);
   await p.eval(`navigator.serviceWorker.ready.then(r => new Promise(ok => { const t = () => navigator.serviceWorker.controller ? ok(1) : setTimeout(t, 30); t(); }))`);
-  const real = fs.readFileSync(path.join(ROOT, "js/core.js"), "utf8");
-  web.override["js/core.js"] = real + "\nwindow.__nueva = 1;";
+  const real = fs.readFileSync(path.join(ROOT, "js/core/core.js"), "utf8");
+  web.override["js/core/core.js"] = real + "\nwindow.__nueva = 1;";
   await p.goto("index.html" + MAGO);
   assert.equal(await p.eval(`window.__nueva`), 1, "se sirve una copia antigua");
-  delete web.override["js/core.js"];
+  delete web.override["js/core/core.js"];
   await web.stopServer();
   for (const f of PAGES) {
     await p.goto(f + ".html" + MAGO);

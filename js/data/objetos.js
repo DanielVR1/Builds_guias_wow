@@ -1,6 +1,6 @@
 /*
- * Identificador de cada objeto y ficha de respaldo para el bocadillo (js/bocadillo.js).
- * Archivo generado con tools/objetos.mjs: no lo edites a mano.
+ * Identificador de cada objeto y ficha de respaldo para el bocadillo (js/core/bocadillo.js).
+ * Archivo generado con tools/datos/objetos.mjs: no lo edites a mano.
  * Fuente: wow-classic-items 2.0.1 (licencia MIT, © Nakroma), con datos de WoW Classic traducidos. La ficha buena,
  * la de Forever, se pide a Wowhead al pasar el ratón; esta solo sale si no se puede consultar.
  * id: identificador · lvl: nivel de objeto · l: líneas («a|b» en dos columnas, «!» es un efecto) · sell: venta en cobre

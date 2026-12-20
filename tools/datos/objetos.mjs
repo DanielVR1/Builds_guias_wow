@@ -4,7 +4,7 @@
  * wow-classic-items 2.0.1 (licencia MIT, https://www.npmjs.com/package/wow-classic-items).
  *
  * Uso, desde la carpeta del proyecto:
- *   node tools/objetos.mjs ruta/a/data.json
+ *   node tools/datos/objetos.mjs ruta/a/data.json
  *
  * Hay que repetirlo al añadir objetos con nombre en inglés (`en`) al equipo o a WF.profItems.
  * El catálogo viene de un cliente posterior a Classic: los efectos con índices (golpe, crítico, temple…) y los
@@ -15,14 +15,14 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 if (!process.argv[2]) { console.error("Falta la ruta al data.json de wow-classic-items."); process.exit(2); }
 const all = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 
 const ctx = { window: {}, WF: {} };
 ctx.window.WF = ctx.WF;
 vm.createContext(ctx);
-for (const f of ["classes.js", "professions.js", "prof-rutas.js", ...fs.readdirSync(path.join(ROOT, "js/data/clases")).map(f => "clases/" + f)])
+for (const f of ["cazador-paladin/classes.js", "profesiones/professions.js", "profesiones/prof-rutas.js", ...fs.readdirSync(path.join(ROOT, "js/data/clases")).map(f => "clases/" + f)])
   vm.runInContext(fs.readFileSync(path.join(ROOT, "js/data", f), "utf8"), ctx, { filename: f });
 const WF = ctx.WF;
 
@@ -149,8 +149,8 @@ for (const n of [...want].sort()) {
 if (unknown.size) { console.error("Sin traducir:\n  " + [...unknown].join("\n  ")); }
 
 const head = `/*
- * Identificador de cada objeto y ficha de respaldo para el bocadillo (js/bocadillo.js).
- * Archivo generado con tools/objetos.mjs: no lo edites a mano.
+ * Identificador de cada objeto y ficha de respaldo para el bocadillo (js/core/bocadillo.js).
+ * Archivo generado con tools/datos/objetos.mjs: no lo edites a mano.
  * Fuente: wow-classic-items 2.0.1 (licencia MIT, © Nakroma), con datos de WoW Classic traducidos. La ficha buena,
  * la de Forever, se pide a Wowhead al pasar el ratón; esta solo sale si no se puede consultar.
  * id: identificador · lvl: nivel de objeto · l: líneas («a|b» en dos columnas, «!» es un efecto) · sell: venta en cobre

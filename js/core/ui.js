@@ -56,8 +56,8 @@
   /* Las profesiones y las mascotas solo se cargan en su página: el buscador las pide la primera vez que se abre. */
   function loadExtra(done) {
     var need = [];
-    if (!WF.profs) need.push("js/data/professions.js");
-    if (!WF.pets) need.push("js/data/pets.js");
+    if (!WF.profs) need.push("js/data/profesiones/professions.js");
+    if (!WF.pets) need.push("js/data/cazador-paladin/pets.js");
     var left = need.length;
     if (!left) return;
     need.forEach(function (src) {

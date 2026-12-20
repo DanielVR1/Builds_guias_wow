@@ -1,7 +1,7 @@
 /*
  * Comprueba que los datos de clase son coherentes. Uso, desde la carpeta del proyecto:
- *   node tools/validar-datos.js            todas las clases
- *   node tools/validar-datos.js brujo      solo una
+ *   node tools/datos/validar-datos.js            todas las clases
+ *   node tools/datos/validar-datos.js brujo      solo una
  * Revisa razas, árboles (celdas, flechas de requisito), repartos de cada rama nivel a nivel
  * (puntos por fila, requisitos, rangos máximos, del 10 al 60 sin huecos), equipo e instructor.
  * Sin clase indicada revisa también las profesiones: rutas sin huecos, lista de la compra igual a la suma
@@ -9,12 +9,12 @@
  * Sale con código 1 si hay errores; los avisos no cuentan como error.
  */
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const root = path.join(__dirname, ".."), only = process.argv[2];
+const root = path.join(__dirname, "..", ".."), only = process.argv[2];
 const ctx = { window: {}, console };
 ctx.window.WF = {}; ctx.WF = ctx.window.WF;
 vm.createContext(ctx);
-const files = ["world.js", "classes.js", "talents.js", "spells.js"].map(f => "js/data/" + f)
-  .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/professions.js", "js/data/prof-rutas.js"]);
+const files = ["mundo/world.js", "cazador-paladin/classes.js", "cazador-paladin/talents.js", "cazador-paladin/spells.js"].map(f => "js/data/" + f)
+  .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/profesiones/professions.js", "js/data/profesiones/prof-rutas.js"]);
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
 const WF = ctx.WF;
 let errors = 0, warns = 0;

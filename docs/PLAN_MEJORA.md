@@ -11,7 +11,7 @@ Resultado de aplicar [`PROMPT_MEJORA.md`](PROMPT_MEJORA.md) el 20 de diciembre d
 | Carencia comprobada | Dónde |
 | --- | --- |
 | No hay forma de buscar una habilidad, un talento, una zona o un objeto | Toda la web |
-| El progreso vive solo en `localStorage`: si se borran los datos del navegador, se pierde | `store` en `js/core.js` |
+| El progreso vive solo en `localStorage`: si se borran los datos del navegador, se pierde | `store` en `js/core/core.js` |
 | El reparto libre de talentos no se puede compartir: la URL no lleva los puntos | `js/pages/talentos.js` |
 | Las zonas, los tramos de equipo, los talentos y las habilidades no tienen enlace directo | `js/pages/` |
 | Sin conexión no carga nada que no esté en la caché del navegador, y no se puede instalar | Sin *service worker* ni manifiesto |
@@ -85,7 +85,7 @@ Petición del propietario durante la ejecución: al pasar el ratón por un objet
 
 ## Resultado
 
-Las cinco fases están hechas. Cada criterio tiene su prueba en `tools/pruebas-funciones.mjs`, menos estos:
+Las cinco fases están hechas. Cada criterio tiene su prueba en `tools/pruebas/pruebas-funciones.mjs`, menos estos:
 
 - **Sin comprobar:** que los flujos de GitHub Actions pasen (no se ha subido nada), el aviso de instalación de la aplicación y los navegadores que no son Chromium.
 - **162 de los 561 objetos citados no tienen ficha del juego:** son nuevos de Forever, estaciones de acampada o encantamientos. Su bocadillo lo dice y enseña lo que sabe la guía.

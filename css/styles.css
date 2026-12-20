@@ -1005,7 +1005,7 @@ h3.pf-h4 { margin-top: 1.2rem; }
 .pf-cell small { display: block; font-size: .9rem; line-height: 1.4; }
 .pf-ic { margin-right: .5rem; }
 
-/* ---------- Herramientas comunes (js/ui.js) ---------- */
+/* ---------- Herramientas comunes (js/core/ui.js) ---------- */
 
 .dlg { width: min(44rem, calc(100vw - 4rem)); max-height: min(44rem, 84vh); margin: 9vh auto auto; padding: 0; background: var(--panel); color: var(--bone); border: 1px solid var(--stitch); border-radius: var(--r-md); box-shadow: 0 30px 80px -20px #000; }
 .dlg::backdrop { background: rgba(8, 7, 5, .72); }
@@ -1073,7 +1073,7 @@ h3.pf-h4 { margin-top: 1.2rem; }
 .wh-link:hover { color: var(--accent); text-decoration: underline; }
 .wh-ico { width: .95em; height: .95em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Bocadillo de objeto (js/bocadillo.js) ---------- */
+/* ---------- Bocadillo de objeto (js/core/bocadillo.js) ---------- */
 
 [data-obj]:not(a) { cursor: help; }
 a.iname, a.it { text-decoration: none; }

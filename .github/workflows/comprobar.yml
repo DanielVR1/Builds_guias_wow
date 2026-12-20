@@ -19,8 +19,8 @@ jobs:
       - name: Sintaxis
         run: find js sw.js -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Datos
-        run: node tools/validar-datos.js
+        run: node tools/datos/validar-datos.js
       - name: Páginas
-        run: node tools/repaso-navegador.mjs
+        run: node tools/pruebas/repaso-navegador.mjs
       - name: Funciones
-        run: node tools/pruebas-funciones.mjs
+        run: node tools/pruebas/pruebas-funciones.mjs

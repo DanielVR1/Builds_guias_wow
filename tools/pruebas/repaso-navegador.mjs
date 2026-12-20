@@ -3,9 +3,9 @@
  * errores de JavaScript, recursos locales que no cargan, textos «undefined»/«NaN» y páginas vacías.
  *
  * Uso, desde la carpeta del proyecto (Node 22 o posterior y Google Chrome o Edge instalado):
- *   node tools/repaso-navegador.mjs
- *   node tools/repaso-navegador.mjs brujo          solo una clase
- * Si no encuentra el navegador: CHROME="ruta/al/chrome" node tools/repaso-navegador.mjs
+ *   node tools/pruebas/repaso-navegador.mjs
+ *   node tools/pruebas/repaso-navegador.mjs brujo          solo una clase
+ * Si no encuentra el navegador: CHROME="ruta/al/chrome" node tools/pruebas/repaso-navegador.mjs
  *
  * Levanta su propio servidor estático en un puerto libre y cierra todo al terminar.
  * Sale con código 1 si encuentra algún problema.

@@ -1,5 +1,5 @@
 /* Página «Profesiones»: guía 1–300 de las 12 profesiones, cuáles elegir con tu clase, acampada, Favor del mercader y Legado.
-   Textos en js/data/professions.js; rutas, instructores y objetos en js/data/prof-rutas.js. */
+   Textos en js/data/profesiones/professions.js; rutas, instructores y objetos en js/data/profesiones/prof-rutas.js. */
 (function () {
   "use strict";
 

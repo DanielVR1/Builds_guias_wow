@@ -1,7 +1,7 @@
 /*
  * Uso sin conexión. Archivos propios: primero la red y, si falla, la copia guardada; así nunca se ve una versión antigua
  * teniendo conexión. Fichas de objetos de Wowhead: igual. Fuentes, iconos y mapas: primero la copia, porque no cambian.
- * Al añadir un archivo a la web, añádelo también a FILES: lo comprueba tools/pruebas-funciones.mjs.
+ * Al añadir un archivo a la web, añádelo también a FILES: lo comprueba tools/pruebas/pruebas-funciones.mjs.
  */
 "use strict";
 
@@ -9,11 +9,11 @@ var OWN = "bitacora-v1", CDN = "bitacora-cdn-v1", MAX_CDN = 900;
 var STATIC_HOSTS = ["wow.zamimg.com", "fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com"];
 var FILES = [
   "index.html", "mapa.html", "talentos.html", "habilidades.html", "mascotas.html", "profesiones.html", "equipo.html", "mazmorras.html", "clase.html",
-  "css/styles.css", "js/core.js", "js/ui.js", "js/bocadillo.js",
+  "css/styles.css", "js/core/core.js", "js/core/ui.js", "js/core/bocadillo.js",
   "js/pages/clase.js", "js/pages/entrenador.js", "js/pages/equipo.js", "js/pages/habilidades.js", "js/pages/mapa.js", "js/pages/mascotas.js",
   "js/pages/mazmorras.js", "js/pages/plan.js", "js/pages/profesiones.js", "js/pages/talentos.js",
-  "js/data/classes.js", "js/data/map.js", "js/data/objetos.js", "js/data/pets.js", "js/data/prof-rutas.js", "js/data/professions.js",
-  "js/data/spells.js", "js/data/talents.js", "js/data/world.js",
+  "js/data/cazador-paladin/classes.js", "js/data/mundo/map.js", "js/data/objetos.js", "js/data/cazador-paladin/pets.js", "js/data/profesiones/prof-rutas.js", "js/data/profesiones/professions.js",
+  "js/data/cazador-paladin/spells.js", "js/data/cazador-paladin/talents.js", "js/data/mundo/world.js",
   "js/data/clases/brujo.js", "js/data/clases/chaman.js", "js/data/clases/druida.js", "js/data/clases/guerrero.js", "js/data/clases/mago.js",
   "js/data/clases/picaro.js", "js/data/clases/sacerdote.js",
   "manifest.webmanifest", "img/icono.svg", "img/icono-192.png", "img/icono-512.png"
