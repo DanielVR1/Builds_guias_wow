@@ -1,0 +1,31 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (las herramientas de tools/ no tienen dependencias, pero por si se instalan)
+node_modules/
+npm-debug.log*
+
+# Registros y temporales
+*.log
+*.tmp
+.cache/
+
+# Perfiles temporales de Chrome de las pruebas de navegador
+chrome-profile*/
+.chrome-*/
+
+# Configuración local de Claude Code (launch.json sí se comparte)
+.claude/settings.local.json
+
+# Copias de la carpeta y secretos
+*_copia_*/
+.env
+.env.*
