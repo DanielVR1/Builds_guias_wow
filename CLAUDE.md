@@ -43,7 +43,6 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 | `tools/datos/` | `validar-datos.js` y `objetos.mjs` |
 | `tools/pruebas/` | `repaso-navegador.mjs`, `pruebas-funciones.mjs` y `navegador.mjs` |
 | `tools/publicar.mjs` | Prepara la web para una dirección |
-| `docs/` | Prompt y plan de mejora |
 
 **Las páginas HTML y `sw.js` se quedan en la raíz a propósito.** Las direcciones que la gente ya ha compartido (`talentos.html?clase=…`) no deben cambiar, y un *service worker* solo controla las páginas de su carpeta y de las de debajo. Si mueves un archivo, actualiza sus `<script>`, `FILES` de `sw.js`, las herramientas de `tools/` y este documento, y pasa las comprobaciones.
 

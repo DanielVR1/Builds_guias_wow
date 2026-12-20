@@ -137,7 +137,6 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 │   ├── datos/                validar-datos.js (coherencia de los datos) y objetos.mjs (genera js/data/objetos.js)
 │   ├── pruebas/              repaso-navegador.mjs, pruebas-funciones.mjs y navegador.mjs (servidor y Chrome sin ventana que usan los dos primeros)
 │   └── publicar.mjs          Prepara la web para una dirección: canonical, sitemap y robots
-├── docs/                     Prompt y plan de mejora
 ├── .github/workflows/        Comprobaciones automáticas al subir cambios
 ├── CLAUDE.md                 Guía técnica detallada para asistentes de IA (y personas)
 └── README.md

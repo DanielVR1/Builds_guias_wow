@@ -29,3 +29,6 @@ chrome-profile*/
 *_copia_*/
 .env
 .env.*
+
+# Notas de trabajo locales (no se publican)
+docs/
