@@ -5,6 +5,7 @@
  * Uso, desde la carpeta del proyecto (Node 22 o posterior y Google Chrome o Edge instalado):
  *   node tools/pruebas/pruebas-funciones.mjs              todas
  *   node tools/pruebas/pruebas-funciones.mjs bocadillo    solo las que llevan ese texto en el nombre
+ *   node tools/pruebas/pruebas-funciones.mjs 1/3          la primera de tres partes (así las reparte comprobar.mjs)
  *
  * Las fichas de Wowhead se simulan: así el resultado no depende de su servidor. Sale con código 1 si algo falla.
  */
@@ -16,7 +17,7 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { open, ROOT } from "./navegador.mjs";
 
-const filter = (process.argv[2] || "").toLowerCase();
+const part = /^(\d+)\/(\d+)$/.exec(process.argv[2] || ""), filter = part ? "" : (process.argv[2] || "").toLowerCase();
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const J = JSON.stringify;
@@ -79,8 +80,49 @@ test("Teclado en la barra: un alto por grupo y el foco se conserva", async p => 
   assert.equal(await p.eval(`document.activeElement.dataset.spec === WF.core.state.spec`), true);
 });
 
+test("Teclado en los selectores de las páginas: flechas y un alto por grupo", async p => {
+  const stops = id => p.eval(`document.querySelectorAll('${id} [role="radio"][tabindex="0"]').length`);
+  const picked = id => p.eval(`(() => { const e = document.querySelector('${id} [aria-checked="true"]'); return [e.textContent.trim(), e === document.activeElement]; })()`);
+  for (const [page, id] of [["talentos", "#talModes"], ["mapa", "#mapViews"], ["habilidades", "#skRange"]]) {
+    await p.goto(page + ".html" + MAGO);
+    assert.equal(await stops(id), 1, page);
+    await p.eval(`document.querySelector('${id} [aria-checked="true"]').focus()`);
+    const [before] = await picked(id);
+    await p.key("ArrowRight");
+    const [after, focused] = await picked(id);
+    assert.ok(after !== before && focused, page + ": " + before + " → " + after);
+    assert.equal(await stops(id), 1, page);
+    await p.key("ArrowLeft");
+    assert.equal((await picked(id))[0], before, page);
+  }
+  noErrors(p);
+});
+
+test("Druida: Combate feral se elige entre DPS y tanque", async p => {
+  const now = () => p.eval(`[WF.core.state.spec, new URLSearchParams(location.search).get("rama"), document.getElementById("talSpecName").textContent, document.querySelector('#talRoles [aria-checked="true"]').textContent, [...document.querySelectorAll(".tree-pts b")].map(b => b.textContent).join("/")]`);
+  /* Un enlace antiguo (rama=feral) sigue abriendo el DPS. */
+  await p.goto("talentos.html?clase=druida&rama=feral&faccion=horda&raza=tauren&nivel=60");
+  assert.deepEqual((await now()).slice(0, 4), ["feral", "feral", "Druida de Combate feral (DPS)", "DPS en forma felina"]);
+  await p.eval(`document.querySelector('#talRoles [data-role="feraltanque"]').click()`);
+  assert.deepEqual((await now()).slice(0, 4), ["feraltanque", "feraltanque", "Druida de Combate feral (tanque)", "Tanque en forma de oso"]);
+  assert.equal(await p.eval(`document.activeElement.dataset.role`), "feraltanque");
+  await p.key("ArrowLeft");
+  assert.deepEqual(await p.eval(`[WF.core.state.spec, document.activeElement.dataset.role]`), ["feral", "feral"]);
+  /* Cada papel tiene su reparto, su equipo y sus habilidades. */
+  const gear = async s => { await p.goto("equipo.html?clase=druida&rama=" + s + "&faccion=horda&raza=tauren&nivel=55"); return p.eval(`document.getElementById("main").innerText`); };
+  assert.match(await gear("feral"), /demosaurio/);
+  assert.ok(!/demosaurio/.test(await gear("feraltanque")));
+  assert.deepEqual(await p.eval(`["shred", "enrage"].map(k => WF.core.prioOf(WF.trainer.druida.info[k], 40))`), ["util", "clave"]);
+  /* El selector solo sale donde hace falta. */
+  for (const q of ["?clase=druida&rama=equilibrio", "?clase=mago&rama=fuego"]) {
+    await p.goto("talentos.html" + q);
+    assert.equal(await p.eval(`document.getElementById("talRoles").hidden`), true, q);
+  }
+  noErrors(p);
+});
+
 test("Barra de personaje en una fila en el peor caso", async p => {
-  await p.goto("index.html?clase=druida&rama=feral&faccion=horda&raza=sky_h&nivel=60");
+  await p.goto("index.html?clase=druida&rama=feraltanque&faccion=horda&raza=sky_h&nivel=60");
   assert.equal(await p.eval(`new Set([...document.querySelectorAll(".charbar-in > *")].map(e => Math.round(e.getBoundingClientRect().top))).size`), 1);
   assert.equal(await p.eval(`document.documentElement.scrollWidth <= innerWidth`), true);
 });
@@ -489,8 +531,9 @@ test("Sin conexión: las 9 páginas abren, y con red manda la versión nueva", a
 /* ---------- Ejecución ---------- */
 
 let failed = 0, ran = 0;
-for (const [name, fn] of tests) {
+for (const [i, [name, fn]] of tests.entries()) {
   if (filter && !name.toLowerCase().includes(filter)) continue;
+  if (part && i % part[2] !== part[1] - 1) continue;
   ran++;
   const p = await web.newPage({ isolated: true });
   try { const note = await fn(p); console.log("✓ " + name + (note ? " (saltada: " + note + ")" : "")); }

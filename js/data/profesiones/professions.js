@@ -575,9 +575,9 @@ WF.profs = {
         { r: "225–300", t: "Haz la misión «Triage» con 225 de habilidad y nivel 35. Los mismos doctores enseñan las tres últimas vendas a 240, 260 y 290." }
       ],
       buy: [
-        ["Expert First Aid - Under Wraps", 125, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Brackenwall (36.4, 30.4)", "Casa de subastas a precio parecido"],
-        ["Manual: Heavy Silk Bandage", 180, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Brackenwall (36.4, 30.4)", "22 s"],
-        ["Manual: Mageweave Bandage", 210, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Brackenwall (36.4, 30.4)", "50 s"]
+        ["Expert First Aid - Under Wraps", 125, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Poblado Murohelecho (36.4, 30.4)", "Casa de subastas a precio parecido"],
+        ["Manual: Heavy Silk Bandage", 180, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Poblado Murohelecho (36.4, 30.4)", "22 s"],
+        ["Manual: Mageweave Bandage", 210, "Deneb Walker, Castillo de Stromgarde (27, 58.8)", "Balai Lok'Wein, Poblado Murohelecho (36.4, 30.4)", "50 s"]
       ],
       fresh: [
         ["@{Minor Healing Potion}, @{Lesser Healing Potion} y @{Healing Potion}", "Según rango", "Instructor", "Alternativa a las vendas para subir hasta 150 si te sobran hierbas."],

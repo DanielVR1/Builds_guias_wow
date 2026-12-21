@@ -3,8 +3,9 @@
  *   node tools/datos/validar-datos.js            todas las clases
  *   node tools/datos/validar-datos.js brujo      solo una
  * Revisa razas, árboles (celdas, flechas de requisito), repartos de cada rama nivel a nivel
- * (puntos por fila, requisitos, rangos máximos, del 10 al 60 sin huecos), equipo e instructor.
- * Sin clase indicada revisa también las profesiones: rutas sin huecos, lista de la compra igual a la suma
+ * (puntos por fila, requisitos, rangos máximos, del 10 al 60 sin huecos), consejos del 1 al 60, equipo (que la clase
+ * pueda llevarlo y que ninguna rama se quede sin nada en un tramo) e instructor.
+ * Sin clase indicada revisa también las noticias, que un objeto se llame igual en todas las clases y las profesiones: rutas sin huecos, lista de la compra igual a la suma
  * de materiales, instructores, objetos @{…} con su traducción y recomendaciones por clase.
  * Sale con código 1 si hay errores; los avisos no cuentan como error.
  */
@@ -14,13 +15,51 @@ const ctx = { window: {}, console };
 ctx.window.WF = {}; ctx.WF = ctx.window.WF;
 vm.createContext(ctx);
 const files = ["mundo/world.js", "cazador-paladin/classes.js", "cazador-paladin/talents.js", "cazador-paladin/spells.js"].map(f => "js/data/" + f)
-  .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/profesiones/professions.js", "js/data/profesiones/prof-rutas.js"]);
+  .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/profesiones/professions.js", "js/data/profesiones/prof-rutas.js", "js/data/objetos.js"]);
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
 const WF = ctx.WF;
 let errors = 0, warns = 0;
 const err = (c, m) => { errors++; console.log("ERROR [" + c + "] " + m); };
 const warn = (c, m) => { warns++; console.log("aviso [" + c + "] " + m); };
 
+/* Lo que puede llevar cada clase: la armadura más pesada y sus armas. «1» y «2», solo a una o a dos manos. */
+const ARMOR = ["Tela", "Cuero", "Malla", "Placas"];
+const WEARS = {
+  guerrero: ["Placas", "Hacha Maza Espada Daga Bastón Asta Puño Escudo Arco Ballesta Fuego"],
+  paladin: ["Placas", "Hacha Maza Espada Asta Escudo"],
+  cazador: ["Malla", "Hacha Espada Daga Bastón Asta Puño Arco Ballesta Fuego"],
+  picaro: ["Cuero", "Maza1 Espada1 Daga Puño Arco Ballesta Fuego"],
+  sacerdote: ["Tela", "Maza1 Daga Bastón Varita"],
+  chaman: ["Malla", "Hacha Maza Daga Bastón Puño Escudo"],
+  mago: ["Tela", "Espada1 Daga Bastón Varita"],
+  brujo: ["Tela", "Espada1 Daga Bastón Varita"],
+  druida: ["Cuero", "Maza Daga Bastón Puño Asta"]      // las armas de asta son un cambio de Forever
+};
+/* Por qué la clase no puede llevar un objeto, según su ficha; vacío si puede. */
+function cannotWear(k, it) {
+  const info = WF.itemInfo[it.en];
+  if (!info) return "";
+  for (const line of info.l || []) {
+    const who = /^Clases: (.+)$/.exec(line);
+    if (who && !who[1].split(", ").includes(WF.classes[k].name)) return "es solo para " + who[1];
+    const [slot, type] = line.split("|");
+    if (!type || slot === "Espalda") continue;
+    if (ARMOR.includes(type)) { if (ARMOR.indexOf(type) > ARMOR.indexOf(WEARS[k][0])) return "es de " + type.toLowerCase(); continue; }
+    const kind = (/Hacha|Maza|Espada|Daga|Bastón|asta|puño|Escudo|Arco|Ballesta|fuego|Varita/i.exec(type) || [""])[0];
+    if (!kind) continue;
+    const name = kind[0].toUpperCase() + kind.slice(1), can = WEARS[k][1].split(" ");
+    if (!can.includes(name) && !can.includes(name + (slot === "Dos manos" ? 2 : 1))) return "es " + type + (slot === "Dos manos" ? " a dos manos" : "");
+  }
+  return "";
+}
+/* Los tramos de `list` cubren del 1 al 60 sin huecos. */
+function covers(k, what, list) {
+  let at = 1;
+  list.forEach(x => { if (x.from !== at) err(k, what + ": hueco o solape en " + x.from + ", esperaba " + at); at = x.to + 1; });
+  if (at !== 61) err(k, what + ": acaba en " + (at - 1));
+}
+
+const itemsByEn = {};
 for (const k of Object.keys(WF.classes)) {
   if (only && k !== only) continue;
   const c = WF.classes[k], trees = WF.talentTrees[k], tr = WF.trainer[k];
@@ -58,6 +97,12 @@ for (const k of Object.keys(WF.classes)) {
     if (pts < 31) warn(k, t.name + " solo suma " + pts + " puntos");
   });
   // Ramas
+  if (!WEARS[k]) err(k, "sin fila en WEARS (armadura y armas que puede llevar)");
+  const byTree = {};
+  Object.keys(c.specs).forEach(s => (byTree[c.specs[s].tree] = byTree[c.specs[s].tree] || []).push(s));
+  Object.values(byTree).filter(l => l.length > 1).forEach(l => l.forEach(s => {
+    if (!c.specs[s].role || !c.specs[s].short) err(k, s + ": comparte árbol con otra rama y le falta role o short");
+  }));
   for (const sk of Object.keys(c.specs)) {
     const sp = c.specs[sk];
     if (!trees[sp.tree]) err(k, sk + ": árbol " + sp.tree);
@@ -85,6 +130,8 @@ for (const k of Object.keys(WF.classes)) {
       if (ranks[f.t.id] !== x) err(k, sk + ": " + name + " acaba en " + ranks[f.t.id] + " y dice " + x);
     });
     if (lvl !== 61) err(k, sk + ": el reparto acaba en " + (lvl - 1));
+    covers(k, sk + ", route", sp.route);
+    covers(k, sk + ", tips", sp.tips);
     sp.keyTalents.forEach(kt => { if (!trees.some(t => t.name === kt.tree)) err(k, sk + ": keyTalent árbol " + kt.tree); });
     sp.keys.forEach(n => { if (!byName[n]) warn(k, sk + ": clave " + n + " no es talento"); });
     console.log("  " + k + "/" + sk + ": " + spent.join("/"));
@@ -96,7 +143,17 @@ for (const k of Object.keys(WF.classes)) {
     ["n", "s", "src", "note"].forEach(f => { if (!it[f]) err(k, "equipo: falta " + f + " en " + (it.n || "?")); });
     if (it.q && !["c", "u", "r", "e"].includes(it.q)) err(k, "equipo: calidad " + it.q + " en " + it.n);
     if (it.faction && !WF.factions[it.faction]) err(k, "equipo: facción " + it.faction);
-  }); });
+    if (it.en) {
+      const why = WEARS[k] && cannotWear(k, it), same = itemsByEn[it.en] = itemsByEn[it.en] || { n: it.n, q: it.q, k };
+      if (why) err(k, "equipo: " + c.name + " no puede llevar " + it.n + " (" + why + ")");
+      if (same.n !== it.n || same.q !== it.q) err(k, "equipo: " + it.en + " es «" + it.n + "» (" + it.q + ") aquí y «" + same.n + "» (" + same.q + ") en " + same.k);
+    }
+  });
+    const factions = new Set(c.races.map(r => WF.races[r].faction));
+    Object.keys(c.specs).forEach(s => factions.forEach(f => {
+      if (!b.items.some(it => (!it.specs || it.specs.includes(s)) && (!it.faction || it.faction === f))) err(k, "equipo: " + s + " (" + f + ") no tiene nada del " + b.from + " al " + b.to);
+    }));
+  });
   if (g !== 60) err(k, "equipo acaba en " + g);
   // Instructor
   if (tr) {
@@ -122,6 +179,19 @@ for (const k of Object.keys(WF.classes)) {
       if (inf.race) inf.race.forEach(r => { if (!WF.races[r]) err(k, "raza " + r); });
     }
   }
+}
+// Noticias: de la más reciente a la más antigua
+if (!only) {
+  const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  let last = Infinity;
+  WF.news.forEach(n => {
+    const m = /^(\d{1,2}) ([a-z]{3}) (\d{4})$/.exec(n.date), at = m ? Date.UTC(+m[3], MONTHS.indexOf(m[2]), +m[1]) : NaN;
+    if (!m || MONTHS.indexOf(m[2]) === -1) err("noticias", "fecha «" + n.date + "»");
+    if (at > last) err("noticias", "desordenadas en " + n.date);
+    last = at;
+    if (n.cls && !WF.classes[n.cls]) err("noticias", "clase " + n.cls);
+    if (!n.text) err("noticias", "sin texto en " + n.date);
+  });
 }
 // Profesiones
 if (!only) {

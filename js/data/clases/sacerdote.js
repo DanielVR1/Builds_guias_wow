@@ -54,25 +54,25 @@
         { n: "Tela «del Búho»", s: "Tela", src: "Subasta", note: "Intelecto y Espíritu." }
       ]},
       { from: 20, to: 30, items: [
-        { n: "Túnica de Arugal", q: "r", en: "Robes of Arugal", s: "Tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Pechera de tela para todo el tramo." },
-        { n: "Cinturón de Arugal", q: "r", en: "Belt of Arugal", s: "Cinturón de tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Intelecto y Aguante; cae del mismo jefe que la túnica." }
+        { n: "Togas de Arugal", q: "r", en: "Robes of Arugal", s: "Tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Curación y daño con hechizos, Espíritu y Aguante." },
+        { n: "Cinturón de Arugal", q: "r", en: "Belt of Arugal", s: "Cinturón de tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Daño y curación con hechizos, Espíritu e Intelecto; cae del mismo jefe que las togas." }
       ]},
       { from: 30, to: 40, items: [
-        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Bastón con Intelecto y Espíritu." },
+        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Mucho daño y curación con hechizos, crítico y Aguante." },
         { n: "Túnica y manto de Doan", q: "r", en: "Robe of Doan / Mantle of Doan", s: "Tela", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Del mismo jefe." },
-        { n: "Sombrero de Melenablanca", q: "r", en: "Whitemane's Chapeau", s: "Cabeza de tela", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Mucho Intelecto y Espíritu para el tramo." },
+        { n: "Sombrero de Melenablanca", q: "r", en: "Whitemane's Chapeau", s: "Cabeza de tela", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Espíritu, Intelecto y algo de curación con hechizos." },
         { specs: ["disciplina", "sagrado"], n: "Mano de la Rectitud", q: "r", en: "Hand of Righteousness", s: "Maza de una mano", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Maza con curación: para sanar con escudo o con objeto de mano izquierda." }
       ]},
       { from: 40, to: 50, items: [
-        { n: "Varita mística superior", q: "u", en: "Greater Mystic Wand", s: "Varita", src: "Encantamiento o subasta", note: "Varita para el tramo 40–50." },
+        { n: "La varita con más daño por segundo", s: "Varita", src: "Subasta o mazmorras", note: "La Varita mística superior de Classic no aparece en la base de datos de Forever: compara el daño por segundo." },
         { n: "Tela «de Sanación» o «de Poder de las Sombras»", s: "Tela", src: "Subasta y mazmorras", note: "Según tu rama: curación o daño de Sombras." },
-        { n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Bastón de lanzador para el tramo 40–50." }
+        { n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Daño y curación con hechizos, Intelecto y Aguante; a veces invoca un trol zombi que te ayuda." }
       ]},
       { from: 50, to: 60, items: [
         { n: "Set Devoto", q: "r", en: "Vestments of the Devout", s: "Set de mazmorra", src: "Roca Negra, Scholomance, Stratholme", note: "Tu set de mazmorra." },
         { n: "Piezas con daño de Sombras", specs: ["sombras"], s: "Varias", src: "Scholomance y Stratholme", note: "Para Sombras, el daño de Sombras por delante del Espíritu." },
-        { specs: ["disciplina", "sagrado"], n: "Vestiduras de fe verdadera", q: "e", en: "Truefaith Vestments", s: "Tela", src: "Sastrería (receta rara de nivel 57) o subasta", note: "Pechera de sanador previa a banda." },
-        { specs: ["sombras"], n: "Túnica de noche invernal", q: "e", en: "Robe of Winter Night", s: "Tela", src: "Sastrería (receta de nivel 57) o subasta", note: "Daño de Escarcha y Sombras: de lo mejor antes de banda." }
+        { specs: ["disciplina", "sagrado"], n: "Vestimentas de fe verdadera", q: "e", en: "Truefaith Vestments", s: "Tela", src: "Sastrería (receta rara de nivel 57) o subasta", note: "Pechera de sanador previa a banda." },
+        { specs: ["sombras"], n: "Toga de Noche invernal", q: "r", en: "Robe of Winter Night", s: "Tela", src: "Sastrería (receta de nivel 57) o subasta", note: "Daño de Escarcha y Sombras: de lo mejor antes de banda." }
       ]}
     ],
     specs: {
@@ -265,11 +265,11 @@
       { id: "d11", n: "Meditación", en: "Meditation", r: 2, c: 3, max: 3, i: "spell_nature_sleep", fv: "cambia", d: "Parte de tu regeneración de maná sigue mientras lanzas (17 % según metabot; 50 % según zockify)." },
       { id: "d12", n: "Fuego interno mejorado", en: "Improved Inner Fire", r: 3, c: 0, max: 3, i: "spell_holy_innerfire", d: "Fuego interno da más armadura y más cargas." },
       { id: "d13", n: "Quemadura de maná mejorada", en: "Improved Mana Burn", r: 3, c: 1, max: 2, i: "spell_shadow_manaburn", fv: "cambia", d: "Quemadura de maná se lanza 0,5 s más rápido." },
-      { id: "d14", n: "Protección del alma", en: "Soul Warding", r: 3, c: 2, max: 1, i: "spell_holy_pureofheart", req: "d10", fv: "nuevo", d: "Palabra de poder: escudo se reutiliza 4 s antes y cuesta menos maná." },
+      { id: "d14", n: "Protección del alma", en: "Soul Warding", r: 3, c: 2, max: 1, i: "spell_holy_pureofheart", req: "d10", fv: "nuevo", d: "Palabra de poder: escudo se reutiliza 4 s antes y cuesta un 60 % menos de maná." },
       { id: "d15", n: "Penitencia", en: "Penance", r: 4, c: 1, max: 1, i: "spell_holy_penance", fv: "nuevo", d: "Canalización de 2 s que daña a un enemigo o cura a un aliado cada segundo. 12 s de reutilización." },
       { id: "d16", n: "Esperanza renovada", en: "Renewed Hope", r: 4, c: 2, max: 5, i: "spell_holy_holyprotection", req: "d14", fv: "nuevo", d: "Tus curaciones sobre objetivos con Alma debilitada tienen más crítico y acortan el efecto." },
       { id: "d17", n: "Égida divina", en: "Divine Aegis", r: 5, c: 2, max: 3, i: "spell_holy_devineaegis", fv: "nuevo", d: "Tus críticos de curación dejan un escudo en el objetivo durante 12 s." },
-      { id: "d18", n: "Infusión de poder", en: "Power Infusion", r: 6, c: 1, max: 1, i: "spell_holy_powerinfusion", req: "d15", fv: "cambia", d: "El objetivo hace y cura un 20 % más con hechizos durante 15 s." }
+      { id: "d18", n: "Infusión de poder", en: "Power Infusion", r: 6, c: 1, max: 1, i: "spell_holy_powerinfusion", req: "d15", fv: "cambia", d: "El objetivo y tú hacéis y curáis un 20 % más con hechizos durante 15 s. También refuerza Palabra de poder: escudo." }
     ]},
     { id: "holy", name: "Sagrado", talents: [
       { id: "h1", n: "Enfoque crepuscular", en: "Twilight Focus", r: 0, c: 0, max: 3, i: "spell_holy_healingfocus", fv: "cambia", d: "Tus hechizos pierden menos tiempo de lanzamiento al recibir golpes." },
@@ -299,10 +299,10 @@
       { id: "s6", n: "Alcance de las Sombras", en: "Shadow Reach", r: 1, c: 3, max: 2, i: "spell_shadow_chilltouch", fv: "cambia", d: "Hasta un 20 % más de alcance para tus hechizos de Sombras." },
       { id: "s7", n: "Tortura mental", en: "Mind Flay", r: 2, c: 2, max: 1, i: "spell_shadow_siphonmana", d: "Canalización de daño de Sombras que ralentiza un 50 %." },
       { id: "s8", n: "Alarido psíquico mejorado", en: "Improved Psychic Scream", r: 2, c: 1, max: 2, i: "spell_shadow_psychicscream", req: "s2", fv: "cambia", d: "Alarido psíquico se reutiliza hasta 4 s antes." },
-      { id: "s9", n: "Tortura mental mejorada", en: "Improved Mind Flay", r: 2, c: 3, max: 2, i: "spell_shadow_soulleech_2", fv: "nuevo", req: "s7", d: "Cada tick de Tortura mental hace más daño que el anterior." },
+      { id: "s9", n: "Tortura mental mejorada", en: "Improved Mind Flay", r: 2, c: 3, max: 2, i: "spell_shadow_soulleech_2", fv: "nuevo", req: "s7", d: "Cada tick de Tortura mental hace hasta un 25 % más de daño que el anterior." },
       { id: "s10", n: "Inspiración oscura", en: "Dark Inspiration", r: 3, c: 0, max: 5, i: "spell_warlock_demonsoul", fv: "nuevo", d: "Explosión mental y Tortura mental completa os dan a ti y a tu grupo más Espíritu durante 10 s." },
       { id: "s11", n: "Abrazo vampírico", en: "Vampiric Embrace", r: 3, c: 1, max: 1, i: "spell_shadow_unsummonbuilding", fv: "cambia", d: "Tu grupo se cura un 10 % de tu daño de Sombras durante 30 s." },
-      { id: "s12", n: "Tejido de las Sombras", en: "Shadow Weaving", r: 3, c: 2, max: 3, i: "spell_shadow_blackplague", fv: "cambia", d: "Tus hechizos de Sombras hacen que el objetivo reciba más daño de Sombras; se acumula hasta 5 veces." },
+      { id: "s12", n: "Tejido de las Sombras", en: "Shadow Weaving", r: 3, c: 2, max: 3, i: "spell_shadow_blackplague", fv: "cambia", d: "Tus hechizos de Sombras hacen que el objetivo reciba un 3 % más de daño de Sombras; se acumula hasta 5 veces." },
       { id: "s13", n: "Silencio", en: "Silence", r: 4, c: 0, max: 1, i: "spell_shadow_impphaseshift", fv: "cambia", d: "Silencia al objetivo 5 s." },
       { id: "s14", n: "Contagio devorador", en: "Devouring Contagion", r: 4, c: 2, max: 2, i: "spell_shadow_devouringplague", fv: "nuevo", d: "Peste devoradora cuesta menos y, al morir el objetivo, salta a dos enemigos cercanos." },
       { id: "s15", n: "Muerte prematura", en: "Early Demise", r: 5, c: 0, max: 2, i: "spell_shadow_demonicfortitude", fv: "nuevo", d: "Palabra de las Sombras: muerte tiene hasta un 30 % más de crítico contra objetivos con poca salud." },

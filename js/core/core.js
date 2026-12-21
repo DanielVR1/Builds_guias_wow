@@ -312,7 +312,7 @@
     $("cbSpec").innerHTML = Object.keys(c.specs).map(function (k) {
       var sp = c.specs[k];
       return '<button type="button" role="radio" class="cb-btn" data-spec="' + k + '" aria-checked="' + (k === state.spec) + '" tabindex="' + (k === state.spec ? 0 : -1) + '" title="' + esc(sp.name + ": " + sp.summary) + '" aria-label="' + esc(sp.name) + '">' +
-        icon(specIcon(k)) + "<span>" + esc(sp.name) + "</span></button>";
+        icon(specIcon(k)) + "<span>" + esc(sp.short || sp.name) + "</span></button>";
     }).join("");
     $("cbFaction").innerHTML = ["alianza", "horda"].map(function (f) {
       var ok = racesFor(state.cls, f).length > 0;
@@ -369,20 +369,38 @@
     $("cbNext").addEventListener("click", function () { setLevel(state.level + 1); });
     $("cbLevel").addEventListener("input", function (e) { setLevel(parseInt(e.target.value, 10)); });
 
-    /* Flechas dentro de los grupos de botones de radio. */
-    document.querySelectorAll('.charbar [role="radiogroup"]').forEach(function (g) {
-      g.addEventListener("keydown", function (e) {
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key) === -1) return;
-        var items = Array.prototype.filter.call(g.querySelectorAll('[role="radio"]'), function (x) { return !x.disabled; });
-        var i = items.indexOf(document.activeElement);
-        if (i === -1) return;
-        e.preventDefault();
-        var key = items[(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + items.length) % items.length].dataset;
-        var sel = key.cls ? '[data-cls="' + key.cls + '"]' : key.spec ? '[data-spec="' + key.spec + '"]' : '[data-faction="' + key.faction + '"]';
-        g.querySelector(sel).click();
-        var again = g.querySelector(sel);
-        if (again) again.focus();
-      });
+    /* Grupos de botones de radio, en la barra y en cualquier página (patrón «radio group» de ARIA):
+       las flechas eligen y el tabulador se para una sola vez por grupo. */
+    document.addEventListener("keydown", function (e) {
+      var step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+      var g = step && e.target.closest && e.target.closest('[role="radiogroup"]');
+      if (!g || e.ctrlKey || e.metaKey || e.altKey) return;
+      var items = radiosOf(g), i = items.indexOf(e.target);
+      if (i === -1) return;
+      e.preventDefault();
+      var to = (i + step + items.length) % items.length, label = g.getAttribute("aria-label");
+      items[to].click();
+      /* Al elegir, la página puede volver a pintar el grupo entero: se busca por su nombre. */
+      if (!g.isConnected) g = byAttr('[role="radiogroup"]', "aria-label", label);
+      roveRadios();
+      if (g && radiosOf(g)[to]) radiosOf(g)[to].focus();
+    });
+    /* En window, para ir después de los clics que atiende cada página. */
+    window.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("button, [role=tab], input")) roveRadios();
+    });
+  }
+
+  function radiosOf(g) {
+    return Array.prototype.filter.call(g.querySelectorAll('[role="radio"]'), function (x) { return !x.disabled; });
+  }
+  function byAttr(sel, name, value) {
+    return Array.prototype.filter.call(document.querySelectorAll(sel), function (x) { return x.getAttribute(name) === value; })[0] || null;
+  }
+  /* Solo la opción elegida entra en el orden del tabulador. */
+  function roveRadios() {
+    document.querySelectorAll('[role="radiogroup"]').forEach(function (g) {
+      radiosOf(g).forEach(function (x) { x.tabIndex = x.getAttribute("aria-checked") === "true" ? 0 : -1; });
     });
   }
 
@@ -474,6 +492,7 @@
     });
     persist();
     drawIcons();
+    roveRadios();
   }
 
   /* Iconos de interfaz (Lucide): cambia cada <i data-lucide="nombre"> por su SVG. Sin conexión, se quedan vacíos. */

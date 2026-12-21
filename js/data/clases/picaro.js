@@ -57,14 +57,14 @@
       { from: 20, to: 30, items: [
         { n: "Recompensas de Castillo de Colmillo Oscuro", q: "r", s: "Varias", src: "Castillo de Colmillo Oscuro", note: "Revisa las misiones de la mazmorra: dan equipo azul." },
         { n: "Cuero «del Mono»", s: "Cuero", src: "Subasta", note: "La Agilidad te da poder de ataque, crítico y esquiva." },
-        { specs: ["combate"], n: "Colmillo Oscuro", q: "r", en: "Shadowfang", s: "Espada de una mano", src: "Castillo de Colmillo Oscuro (botín raro de la mazmorra)", note: "Espada lenta con daño de Sombras extra: buena mano principal." }
+        { specs: ["combate"], n: "Colmillo oscuro", q: "r", en: "Shadowfang", s: "Espada de una mano", src: "Castillo de Colmillo Oscuro (botín raro de la mazmorra)", note: "Espada lenta con daño de Sombras extra: buena mano principal." }
       ]},
       { from: 30, to: 40, items: [
         { n: "Armas de una mano del Monasterio Escarlata", q: "r", s: "Una mano", src: "Monasterio Escarlata", note: "La mazmorra del tramo: repite el Armería y la Catedral." },
         { n: "Arma rápida para la mano secundaria", specs: ["combate"], s: "Una mano", src: "Subasta", note: "Más golpes, más venenos aplicados." }
       ]},
       { from: 40, to: 50, items: [
-        { n: "Anillo Piedra Negra", q: "r", en: "Blackstone Ring", s: "Anillo", src: "Maraudon (Princesa Theradras)", note: "Agilidad y golpe." },
+        { n: "Anillo Piedra Negra", q: "r", en: "Blackstone Ring", s: "Anillo", src: "Maraudon (Princesa Theradras)", note: "Poder de ataque, golpe y Aguante." },
         { n: "Cuero «del Mono» de nivel 40+", s: "Cuero", src: "Subasta y mazmorras", note: "Busca golpe hasta llegar a un 5 %." }
       ]},
       { from: 50, to: 60, items: [
@@ -318,7 +318,7 @@
       { id: "s14", n: "Preparación", en: "Preparation", r: 4, c: 1, max: 1, i: "spell_shadow_antishadow", d: "Reinicia la reutilización de tus otras habilidades de Pícaro." },
       { id: "s15", n: "Hemorragia", en: "Hemorrhage", r: 4, c: 2, max: 1, i: "spell_shadow_lifedrain", req: "s10", fv: "cambia", d: "Golpe que da un punto de combo y hace que Ruptura y Garrote peguen un 40 % más durante 15 s. Más daño con daga." },
       { id: "s16", n: "Huida rápida", en: "Quick Getaway", r: 3, c: 3, max: 2, i: "ability_rogue_blackjack", req: "s7", fv: "nuevo", d: "Aporrear afecta a un objetivo más y, tras aporrear, corres un 30 % más rápido 3 s." },
-      { id: "s17", n: "Cuchillo de bota", en: "Boot Knife", r: 5, c: 2, max: 5, i: "inv_sword_32", fv: "nuevo", d: "Pinchazo da 2 puntos de combo; con 5 puntos, además genera Energía." },
+      { id: "s17", n: "Cuchillo de bota", en: "Boot Knife", r: 5, c: 2, max: 5, i: "inv_sword_32", fv: "nuevo", d: "Pinchazo da 2 puntos de combo; con 5 puntos, además genera Energía y tu siguiente remate cuesta 10 menos." },
       { id: "s18", n: "Marca de la muerte", en: "Death Mark", r: 6, c: 1, max: 1, i: "ability_creature_cursed_02", req: "s14", fv: "nuevo", d: "Remate de 25 de Energía que guarda daño por punto de combo y lo descarga a los 6 s. 10 s de reutilización." }
     ]}
   ];

@@ -49,9 +49,9 @@
         { n: "Piezas verdes «del Mono» o «del Águila»", s: "Cualquiera", src: "Subasta o botín", note: "Fuerza o Agilidad para Mejora, Intelecto para las otras ramas." }
       ]},
       { from: 10, to: 20, items: [
-        { n: "Martillo poderoso de Smite", q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", specs: ["mejora"], src: "Minas de la Muerte (Sr. Smite)", note: "Maza a dos manos para todo el tramo (Alianza)." },
+        { n: "Martillo poderoso de acometida", q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", specs: ["mejora"], src: "Minas de la Muerte (Sr. Golpin)", note: "Maza a dos manos para todo el tramo (Alianza)." },
         { n: "Cuero con Intelecto", specs: ["elemental", "restauracion"], s: "Cuero", src: "Subasta", note: "Hasta 40 llevas cuero." },
-        { specs: ["elemental", "restauracion"], faction: "horda", n: "Bastón creciente", q: "r", en: "Crescent Staff", s: "Bastón", src: "Misión «Líderes del Colmillo» de Cuevas de los Lamentos (Cima del Trueno)", note: "Intelecto, Espíritu y Aguante: el mejor bastón de lanzador del tramo." }
+        { specs: ["elemental", "restauracion"], faction: "horda", n: "Bastón creciente", q: "r", en: "Crescent Staff", s: "Bastón", src: "Misión «Líderes del Colmillo» de Cuevas de los Lamentos (Cima del Trueno)", note: "Daño y curación con hechizos, Intelecto y Aguante: el mejor bastón de lanzador del tramo." }
       ]},
       { from: 20, to: 30, items: [
         { n: "Recompensas de Castillo de Colmillo Oscuro", q: "r", s: "Varias", src: "Castillo de Colmillo Oscuro", note: "Revisa las misiones de la mazmorra." },
@@ -59,21 +59,21 @@
       ]},
       { from: 30, to: 40, items: [
         { n: "Devastador", q: "r", en: "Ravager", s: "Dos manos", specs: ["mejora"], src: "Monasterio Escarlata: Armería (Herod)", note: "Hacha que gira y golpea a todo lo cercano." },
-        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", specs: ["elemental", "restauracion"], src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Bastón con Intelecto y Espíritu." },
+        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", specs: ["elemental", "restauracion"], src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Mucho daño y curación con hechizos, crítico y Aguante." },
         { specs: ["restauracion"], n: "Mano de la Rectitud", q: "r", en: "Hand of Righteousness", s: "Maza de una mano", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Maza con curación: para sanar con escudo o con objeto de mano izquierda." },
-        { specs: ["elemental", "restauracion"], n: "Amuleto Trino", q: "r", en: "Triune Amulet", s: "Cuello", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Collar con atributos para lanzadores." },
+        { specs: ["elemental", "restauracion"], n: "Amuleto Trino", q: "r", en: "Triune Amulet", s: "Cuello", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Espíritu, Aguante y algo de daño y curación con hechizos." },
         { specs: ["mejora"], n: "Poderío de Mograine", q: "r", en: "Mograine's Might", s: "Maza a dos manos", src: "Monasterio Escarlata: Catedral (Comandante Escarlata Mograine)", note: "Maza lenta a dos manos: Viento Furioso y Golpe de tormenta escalan con ella." }
       ]},
       { from: 40, to: 50, items: [
         { n: "Malla «del Águila» o «del Mono»", s: "Malla", src: "Subasta y mazmorras", note: "Desde 40 llevas malla." },
         { n: "Arma a dos manos lenta de nivel 40+", specs: ["mejora"], s: "Dos manos", src: "Zul'Farrak, Maraudon o subasta", note: "Viento Furioso escala con el daño del arma." },
-        { specs: ["elemental", "restauracion"], n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Bastón de lanzador para el tramo 40–50." },
-        { specs: ["mejora"], n: "El Rompepiedras", q: "r", en: "The Rockpounder", s: "Maza a dos manos", src: "Uldaman (Archaedas)", note: "Maza lenta a dos manos con Fuerza y Agilidad." }
+        { specs: ["elemental", "restauracion"], n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Daño y curación con hechizos, Intelecto y Aguante; a veces invoca un trol zombi que te ayuda." },
+        { specs: ["mejora"], n: "El Rompepiedras", q: "r", en: "The Rockpounder", s: "Maza a dos manos", src: "Uldaman (Archaedas)", note: "Maza lenta a dos manos con Fuerza y crítico." }
       ]},
       { from: 50, to: 60, items: [
         { n: "Set de los Elementos", q: "r", en: "The Elements", s: "Set de mazmorra", src: "Roca Negra, Scholomance, Stratholme", note: "Tu set de mazmorra." },
         { n: "Mano de la justicia", q: "r", en: "Hand of Justice", s: "Abalorio", specs: ["mejora"], src: "Profundidades de Roca Negra", note: "Ataques adicionales." },
-        { specs: ["mejora"], n: "Cota de gladiador salvaje", q: "r", en: "Savage Gladiator Chain", s: "Malla", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Pechera de malla con Agilidad y crítico; se sigue usando a 60." }
+        { specs: ["mejora"], n: "Cota del gladiador salvaje", q: "e", en: "Savage Gladiator Chain", s: "Malla", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Pechera de malla con Fuerza, Agilidad, Aguante y crítico; se sigue usando a 60." }
       ]}
     ],
     specs: {
@@ -110,7 +110,7 @@
           { tree: "Elemental", t: "Enfoque elemental y Llamada del trueno", d: "Hechizos gratis a menudo, y relámpagos con más crítico por la mitad de maná." },
           { tree: "Elemental", t: "Atado a la tierra", d: "Talento nuevo: Tótem Nexo Terrestre inmoviliza 5 s; colócalo y aléjate." },
           { tree: "Elemental", t: "Sobrecarga de relámpagos y Furia elemental", d: "Tus relámpagos pueden lanzar una copia gratis y tus críticos hacen mucho más daño." },
-          { tree: "Elemental", t: "Maestría con relámpagos", d: "Descarga de relámpagos más rápida y Cadena de relámpagos sin reutilización durante 15 s." },
+          { tree: "Elemental", t: "Maestría con relámpagos", d: "Descarga de relámpagos más rápida y Cadena de relámpagos sin reutilización durante 15 s. 2 min de reutilización." },
           { tree: "Restauración", t: "Escudo de agua y Atención plena", d: "Talentos nuevos de regeneración de maná: cruciales para no parar a beber." }
         ],
         flexTalents: [
@@ -267,7 +267,7 @@
       { id: "e13", n: "Llamada del trueno", en: "Call of Thunder", r: 4, c: 1, max: 1, i: "spell_nature_callstorm", fv: "nuevo", d: "Descarga y Cadena de relámpagos: un 5 % más de crítico y la mitad de maná." },
       { id: "e14", n: "Sobrecarga de relámpagos", en: "Lightning Overload", r: 4, c: 2, max: 3, i: "spell_nature_lightningoverload", req: "e5", fv: "nuevo", d: "Tus relámpagos pueden lanzar gratis una copia con la mitad de daño." },
       { id: "e15", n: "Furia elemental", en: "Elemental Fury", r: 5, c: 2, max: 5, i: "spell_fire_volcano", req: "e14", fv: "cambia", d: "Los críticos de tus hechizos de Fuego, Escarcha y Naturaleza y de tus tótems de daño hacen mucho más daño." },
-      { id: "e16", n: "Maestría con relámpagos", en: "Lightning Mastery", r: 6, c: 1, max: 1, i: "spell_nature_unrelentingstorm", req: "e13", fv: "cambia", d: "Descarga de relámpagos más rápida y Cadena de relámpagos sin reutilización durante 15 s." }
+      { id: "e16", n: "Maestría con relámpagos", en: "Lightning Mastery", r: 6, c: 1, max: 1, i: "spell_nature_unrelentingstorm", req: "e13", fv: "cambia", d: "Descarga de relámpagos más rápida y Cadena de relámpagos sin reutilización durante 15 s. 2 min de reutilización." }
     ]},
     { id: "enh", name: "Mejora", talents: [
       { id: "m1", n: "Garra de la tierra", en: "Earth's Grasp", r: 0, c: 0, max: 2, i: "spell_nature_stoneclawtotem", fv: "cambia", d: "Tótem Garra de piedra con más salud y Tótem Nexo Terrestre con más radio. Antes estaba en Elemental." },
@@ -291,7 +291,7 @@
     ]},
     { id: "resto", name: "Restauración", talents: [
       { id: "r1", n: "Ola de sanación mejorada", en: "Improved Healing Wave", r: 0, c: 1, max: 5, i: "spell_nature_magicimmunity", d: "Ola de sanación se lanza hasta 0,5 s más rápido." },
-      { id: "r2", n: "Enfoque de marea", en: "Tidal Focus", r: 0, c: 2, max: 5, i: "spell_frost_manarecharge", d: "Tus curaciones cuestan menos maná." },
+      { id: "r2", n: "Enfoque de marea", en: "Tidal Focus", r: 0, c: 2, max: 5, i: "spell_frost_manarecharge", d: "Tus curaciones cuestan hasta un 10 % menos de maná." },
       { id: "r3", n: "Atención plena", en: "Mindfulness", r: 1, c: 0, max: 3, i: "spell_nature_sleep", fv: "nuevo", d: "Parte de tu regeneración de maná sigue mientras lanzas." },
       { id: "r4", n: "Gracia natural", en: "Natural Grace", r: 1, c: 1, max: 3, i: "spell_nature_healingtouch", fv: "cambia", d: "Generas menos amenaza (la descripción completa no aparece en las fuentes)." },
       { id: "r5", n: "Enfoque totémico", en: "Totemic Focus", r: 1, c: 2, max: 5, i: "spell_nature_moonglow", d: "Tus tótems cuestan hasta un 25 % menos de maná." },
@@ -304,8 +304,8 @@
       { id: "r12", n: "Tótems restauradores", en: "Restorative Totems", r: 3, c: 1, max: 5, i: "spell_nature_manaregentotem", d: "Fuente de maná y Corriente de sanación rinden más." },
       { id: "r13", n: "Camino de sanación", en: "Healing Way", r: 4, c: 1, max: 3, i: "spell_nature_healingway", fv: "cambia", d: "Ola de sanación cura hasta un 24 % más." },
       { id: "r14", n: "Presteza de la naturaleza", en: "Nature's Swiftness", r: 4, c: 2, max: 1, i: "spell_nature_ravenform", d: "Tu siguiente hechizo de Naturaleza es instantáneo." },
-      { id: "r15", n: "Purificación", en: "Purification", r: 5, c: 2, max: 5, i: "spell_frost_wizardmark", d: "Tus curaciones curan hasta un 10 % más." },
-      { id: "r16", n: "Mareas vivas", en: "Riptide", r: 6, c: 1, max: 1, i: "spell_nature_riptide", req: "r13", fv: "nuevo", d: "Curación en el tiempo durante 15 s; tu Sanación en cadena cura más al objetivo." }
+      { id: "r15", n: "Purificación", en: "Purification", r: 5, c: 2, max: 5, i: "spell_frost_wizardmark", fv: "cambia", d: "Tus curaciones curan hasta un 10 % más; Ola de sanación y Sanación en cadena se lanzan hasta 0,5 s más rápido." },
+      { id: "r16", n: "Mareas vivas", en: "Riptide", r: 6, c: 1, max: 1, i: "spell_nature_riptide", req: "r13", fv: "nuevo", d: "Cura al instante y durante 15 s; tu Sanación en cadena cura un 50 % más al objetivo. 8 s de reutilización." }
     ]}
   ];
 

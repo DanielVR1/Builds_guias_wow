@@ -16,11 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Sintaxis
-        run: find js sw.js -name "*.js" -print0 | xargs -0 -n1 node --check
-      - name: Datos
-        run: node tools/datos/validar-datos.js
-      - name: Páginas
-        run: node tools/pruebas/repaso-navegador.mjs
-      - name: Funciones
-        run: node tools/pruebas/pruebas-funciones.mjs
+      - name: Sintaxis, datos, páginas y funciones
+        run: node tools/comprobar.mjs

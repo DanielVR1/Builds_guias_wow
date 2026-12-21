@@ -54,24 +54,24 @@
         { n: "Tela «del Búho» o «del Oso»", s: "Tela", src: "Subasta", note: "Aguante para Transfusión de vida y Espíritu." }
       ]},
       { from: 20, to: 30, items: [
-        { n: "Túnica de Arugal", q: "r", en: "Robes of Arugal", s: "Tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Pechera de tela para todo el tramo." },
-        { n: "Cinturón de Arugal", q: "r", en: "Belt of Arugal", s: "Cinturón de tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Intelecto y Aguante; cae del mismo jefe que la túnica." }
+        { n: "Togas de Arugal", q: "r", en: "Robes of Arugal", s: "Tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Curación y daño con hechizos, Espíritu y Aguante." },
+        { n: "Cinturón de Arugal", q: "r", en: "Belt of Arugal", s: "Cinturón de tela", src: "Castillo de Colmillo Oscuro (Arugal)", note: "Daño y curación con hechizos, Espíritu e Intelecto; cae del mismo jefe que las togas." }
       ]},
       { from: 30, to: 40, items: [
-        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Bastón con Intelecto y Espíritu." },
+        { n: "Vara ilusoria", q: "r", en: "Illusionary Rod", s: "Bastón", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Mucho daño y curación con hechizos, crítico y Aguante." },
         { n: "Túnica y manto de Doan", q: "r", en: "Robe of Doan / Mantle of Doan", s: "Tela", src: "Monasterio Escarlata: Biblioteca (Arcanista Doan)", note: "Del mismo jefe." },
-        { n: "Sombrero de Melenablanca", q: "r", en: "Whitemane's Chapeau", s: "Cabeza de tela", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Mucho Intelecto y Espíritu para el tramo." },
-        { n: "Amuleto Trino", q: "r", en: "Triune Amulet", s: "Cuello", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Collar con atributos para lanzadores." }
+        { n: "Sombrero de Melenablanca", q: "r", en: "Whitemane's Chapeau", s: "Cabeza de tela", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Espíritu, Intelecto y algo de curación con hechizos." },
+        { n: "Amuleto Trino", q: "r", en: "Triune Amulet", s: "Cuello", src: "Monasterio Escarlata: Catedral (Alta Inquisidora Melenablanca)", note: "Espíritu, Aguante y algo de daño y curación con hechizos." }
       ]},
       { from: 40, to: 50, items: [
-        { n: "Varita mística superior", q: "u", en: "Greater Mystic Wand", s: "Varita", src: "Encantamiento o subasta", note: "Varita para el tramo 40–50." },
+        { n: "La varita con más daño por segundo", s: "Varita", src: "Subasta o mazmorras", note: "La Varita mística superior de Classic no aparece en la base de datos de Forever: compara el daño por segundo." },
         { n: "Tela con daño de Sombras", s: "Tela", src: "Subasta y mazmorras", note: "Escala tus Corrupción, Perdición y drenajes." },
-        { n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Bastón de lanzador para el tramo 40–50." }
+        { n: "Bastón vejatorio de Zum'rah", q: "r", en: "Zum'rah's Vexing Cane", s: "Bastón", src: "Zul'Farrak (Médico brujo Zum'rah)", note: "Daño y curación con hechizos, Intelecto y Aguante; a veces invoca un trol zombi que te ayuda." }
       ]},
       { from: 50, to: 60, items: [
         { n: "Set Pavor", q: "r", en: "Dreadmist Raiment", s: "Set de mazmorra", src: "Roca Negra, Scholomance, Stratholme", note: "Tu set de mazmorra." },
         { n: "Piezas con daño de Sombras", s: "Varias", src: "Scholomance y Stratholme", note: "El daño de Sombras por delante del Intelecto a nivel 60." },
-        { n: "Túnica de noche invernal", q: "e", en: "Robe of Winter Night", s: "Tela", src: "Sastrería (receta de nivel 57) o subasta", note: "Daño de Escarcha y Sombras: de lo mejor antes de banda." }
+        { n: "Toga de Noche invernal", q: "r", en: "Robe of Winter Night", s: "Tela", src: "Sastrería (receta de nivel 57) o subasta", note: "Daño de Escarcha y Sombras: de lo mejor antes de banda." }
       ]}
     ],
     specs: {

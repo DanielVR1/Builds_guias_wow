@@ -226,8 +226,18 @@
     $("talSliderWrap").hidden = data.mode === "final";
   }
 
+  /* Ramas con más de un papel (Combate feral: DPS o tanque): son entradas de specs con el mismo árbol y su `role`. */
+  function renderRoles() {
+    var specs = C.cls().specs, same = Object.keys(specs).filter(function (k) { return specs[k].role && specs[k].tree === spec().tree; });
+    $("talRoles").hidden = same.length < 2;
+    $("talRoles").innerHTML = same.map(function (k) {
+      return '<button type="button" role="radio" data-role="' + k + '" aria-checked="' + (k === st().spec) + '">' + C.icon(C.specIcon(k), "ico sm") + esc(specs[k].role) + "</button>";
+    }).join("");
+  }
+
   function renderIntro() {
     var sp = spec();
+    renderRoles();
     $("talSpecName").textContent = C.cls().name + " de " + sp.name;
     var chips = sp.keys.map(function (n) {
       var t = byName(n);
@@ -507,6 +517,12 @@
     $("talModes").addEventListener("click", function (e) {
       var b = e.target.closest("[data-mode]");
       if (b && b.dataset.mode !== data.mode) setMode(b.dataset.mode);
+    });
+    $("talRoles").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-role]");
+      if (!b || b.dataset.role === st().spec) return;
+      C.setSpec(b.dataset.role);
+      $("talRoles").querySelector('[aria-checked="true"]').focus();      // al repintar, el botón pulsado deja de existir
     });
     $("talReset").addEventListener("click", function () { data = { mode: "libre", pts: {} }; save(); render(); });
     $("talSave").addEventListener("click", exportImage);

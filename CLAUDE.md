@@ -4,7 +4,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 
 ## Resumen
 
-- **Qué es:** una guía web estática de leveo del 1 al 60 para **World of Warcraft: Forever**. Cubre 9 clases y 27 ramas. Forever es una versión de WoW Classic con cambios de clase, talentos nuevos, la raza Skyborne, Zephras Isle y mazmorras nuevas.
+- **Qué es:** una guía web estática de leveo del 1 al 60 para **World of Warcraft: Forever**. Cubre 9 clases y 27 ramas, en 28 repartos: Combate feral tiene uno de DPS y otro de tanque. Forever es una versión de WoW Classic con cambios de clase, talentos nuevos, la raza Skyborne, Zephras Isle y mazmorras nuevas.
 - **Idioma:** todo el contenido visible está en español de España. El código y los comentarios también.
 - **Sin compilación y sin dependencias.** Se abre con doble clic en `index.html` o se sirve con `python -m http.server 8765`. `.claude/launch.json` ya define ese servidor con el nombre `bitacora`.
 - **Solo escritorio.** El viewport es fijo (`width=1280`). No hay diseño móvil, y no se debe añadir sin que lo pidan.
@@ -18,11 +18,9 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 4. **Escapar siempre los textos de datos** al construir HTML: `C.esc(texto)`. Las páginas generan HTML con cadenas e `innerHTML`.
 5. **Comprobar antes de dar algo por terminado:**
    ```bash
-   node --check js/core/core.js            # y cada archivo JS que hayas tocado
-   node tools/datos/validar-datos.js        # 0 errores
-   node tools/pruebas/repaso-navegador.mjs    # 81 de 81 páginas sin problemas
-   node tools/pruebas/pruebas-funciones.mjs   # todas las pruebas correctas
+   node tools/comprobar.mjs     # sintaxis, datos, páginas y funciones, en paralelo: tiene que acabar en «Todo correcto.»
    ```
+   Para una sola parte: `validar-datos.js [clase]`, `repaso-navegador.mjs [clase]` o `pruebas-funciones.mjs [texto del nombre | 1/3]`.
    Si cambias o añades una función, cambia o añade su prueba.
    Para cambios visuales, mira además una captura o el navegador de verdad.
 
@@ -40,7 +38,8 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 | `js/data/clases/` | Las otras siete clases |
 | `js/data/profesiones/` | `professions.js` y `prof-rutas.js` |
 | `js/data/objetos.js` | Generado con `tools/datos/objetos.mjs` |
-| `tools/datos/` | `validar-datos.js` y `objetos.mjs` |
+| `tools/comprobar.mjs` | Pasa todas las comprobaciones a la vez. Es lo que ejecuta GitHub |
+| `tools/datos/` | `validar-datos.js`, `contrastar-wowhead.mjs` y `objetos.mjs` |
 | `tools/pruebas/` | `repaso-navegador.mjs`, `pruebas-funciones.mjs` y `navegador.mjs` |
 | `tools/publicar.mjs` | Prepara la web para una dirección |
 
@@ -157,7 +156,8 @@ Si cambias el formato de una clave, ten en cuenta los datos que los usuarios ya 
 
 ```js
 {
-  name: "Aflicción", tree: 0, icon: "spell_…", summary: "frase corta", intro: "párrafo",
+  name: "Aflicción", tree: 0,                 // y short y role, si comparte árbol con otra (ver abajo)
+  icon: "spell_…", summary: "frase corta", intro: "párrafo",
   source: { n: "Wowhead", d: "17 de diciembre de 2026" },  // guía del reparto y su fecha (obligatorio, se ve en Talentos)
   keys: ["Talento", …],                       // talentos clave (nombres exactos del árbol)
   talents: [[10, 14, "Corrupción mejorada", "5/5", "Aflicción"], …],
@@ -167,6 +167,8 @@ Si cambias el formato de una clave, ten en cuenta los datos que los usuarios ya 
   tips: [{ from, to, list: ["…"] }]
 }
 ```
+
+**Dos papeles en un mismo árbol.** Combate feral son dos entradas de `specs` con `tree: 1`: `feral` (DPS) y `feraltanque`. Cada una lleva su reparto, equipo, prioridades y consejos, como cualquier otra rama, y además `short` (nombre en la barra) y `role` (texto del selector «Papel en esta rama» de Talentos, que aparece solo cuando dos ramas con `role` comparten árbol). `feral` conserva su clave para no romper enlaces ni progreso guardado. Un objeto o una prioridad para los dos papeles tiene que nombrar las dos claves.
 
 Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`. Las filas van seguidas **del 10 al 60 sin huecos**, a un punto por nivel. El validador simula el reparto nivel a nivel y comprueba que cada talento tenga 5 puntos por fila previa en su árbol, sus requisitos al máximo y no se pase de su máximo.
 
@@ -271,9 +273,10 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 
 ### La barra de personaje cabe justa
 
-La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila a 1366 px**, también en el peor caso: Druida de Combate feral con Skyborne (Windshaper). El ancho útil es de unos 1176 px y ahora mismo sobran solo unos 10. Por eso:
+La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila a 1366 px**, también en el peor caso: Druida de Combate feral (tanque) con Skyborne (Windshaper). El ancho útil es de unos 1176 px. Por eso:
 
 - Los grupos de clase, rama y facción son **compactos**: muestran solo el icono, y la opción elegida muestra además su nombre. El resto de nombres está en `title` y `aria-label`.
+- El bloque de nivel se encoge cuando falta sitio: el deslizador cede hasta 3rem. En el peor caso ya cede unos 20 px, así que queda muy poco margen.
 - Si añades algo a la barra o alargas un nombre de raza o de rama, comprueba el ancho. `repaso-navegador.mjs` avisa si la barra se parte en dos filas.
 
 ### Decisiones tomadas y su motivo
@@ -302,6 +305,8 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Objetos con su identificador; lo demás, al buscador; los PNJ, al filtro por nombre | La guía solo guarda el identificador de los objetos. El buscador de Wowhead no encuentra nombres con apóstrofo (Ug'thok), y el español no encuentra los nombres en inglés |
 | Las misiones no llevan enlace propio | La guía no nombra misiones concretas. La página de Wowhead de cada mazmorra y zona lista las suyas |
 | Los atajos de una tecla se pueden desactivar | WCAG 2.1.4: estorban a quien usa dictado por voz |
+| Combate feral separado en DPS y tanque | Lo pidió el usuario |
+| Las flechas y el tabulador de todos los `[role="radiogroup"]` los lleva `core.js`, con un solo escucha en el documento | Antes solo funcionaban en la barra. Un grupo nuevo solo necesita `role="radiogroup"`, un `aria-label` único y botones `role="radio"` con `aria-checked` |
 | Lucide se carga con `integrity` | Si cambias su versión, recalcula la huella o no cargará ningún icono de interfaz |
 
 ## Textos y tono
@@ -319,8 +324,10 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 1. Copia un archivo de `js/data/clases/` y cambia la clave en `WF.classes`, `WF.talentTrees` y `WF.trainer`.
 2. Añade su `<script>` a las 9 páginas, antes de `core.js`, y el archivo a `FILES` en `sw.js`.
 3. Añade la clave a `CLASS_ORDER` en `core.js` y su acento en `styles.css` (`body[data-class="…"]`).
-4. Añade su recomendación en `WF.profs.classes`.
-5. Ejecuta las dos comprobaciones. Mide la barra de personaje: con otra clase hay un icono más.
+4. Añade su recomendación en `WF.profs.classes` y su fila en `WEARS` (`validar-datos.js`): qué armadura y qué armas puede llevar.
+5. Ejecuta `tools/comprobar.mjs`. Mide la barra de personaje: con otra clase hay un icono más.
+
+**Tras un parche:** pasa `node tools/datos/contrastar-wowhead.mjs` (nombres y calidades de los objetos frente a Wowhead; solo informa), añade lo que cambie a `WF.news` y revisa los textos de los talentos afectados.
 
 **Una rama o un reparto:** edita `specs` y actualiza su `source`. El validador dice exactamente en qué nivel falla y por qué.
 
@@ -351,11 +358,11 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Instructor de Forever | method.gg |
 | Árboles de las siete clases nuevas | metabot.gg y zockify.com (cliente 1.60.1.71427) |
 | Árboles del Cazador y del Paladín | guiahunterbm.com y wowtbc.gg |
-| Repartos | Wowhead e Icy Veins (la de cada rama, en su `source`); comparados con ConquestCapped, Forever Hispano y WoW Forever Tools |
+| Repartos | Wowhead e Icy Veins (la de cada rama, en su `source`); comparados con ConquestCapped, Forever Hispano y WoW Forever Tools. Druida tanque: Wowhead, comparado con Method, Timesaver y Classic WoW Forever |
 | Posición de los talentos | calculadora de Wowhead |
 | Profesiones | ConquestCapped (rutas, instructores, recetas), Wowhead (parejas, encargos), Icy Veins (acampada), Forever Hispano (nombres y colores) |
 | Razas y clases | Warcraft Tavern |
-| Cambios de clase | notas de Blizzard de septiembre y diciembre de 2026 |
+| Cambios de clase | notas de Blizzard de septiembre a diciembre de 2026 (foro oficial), hasta el 18 de diciembre |
 | Iconos y mapas | Wowhead |
 | Fichas de objetos | Wowhead (Forever) y, de respaldo, wow-classic-items 2.0.1 (MIT) |
 

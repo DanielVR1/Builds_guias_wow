@@ -100,7 +100,7 @@ WF.classes = {
       ]},
       { from: 20, to: 30, items: [
         { n: "Arco o rifle con Agilidad", specs: ["mm"], s: "A distancia", src: "Subasta o mazmorras del tramo", note: "Para Puntería, el arma a distancia lo es todo: cámbiala en cuanto mejore." },
-        { n: "Rifle de visión lunar", q: "u", en: "Moonsight Rifle", s: "A distancia", src: "Ingeniería (aprox. nivel 29)", note: "Una de las mejores armas a distancia del tramo." },
+        { n: "Rifle de vista lunar", q: "u", en: "Moonsight Rifle", s: "A distancia", src: "Ingeniería (aprox. nivel 29)", note: "Una de las mejores armas a distancia del tramo." },
         { n: "Recompensas de Castillo de Colmillo Oscuro", q: "r", s: "Varias", src: "Castillo de Colmillo Oscuro", note: "Revisa las misiones de la mazmorra: dan equipo azul." }
       ]},
       { from: 30, to: 40, items: [
@@ -109,9 +109,9 @@ WF.classes = {
         { n: "Cuero pesado de peletería", s: "Cuero", src: "Peletería o subasta", note: "Panteras y raptores de Tuercespina dan el cuero." }
       ]},
       { from: 40, to: 50, items: [
-        { n: "Lanzallamas de Galgann", q: "r", en: "Galgann's Fireblaster", s: "A distancia", src: "Uldaman (Galgann Martillo de Fuego)", note: "Arma de fuego para el tramo 40–50." },
+        { n: "Lanzallamas de Galgann", q: "r", en: "Galgann's Fireblaster", s: "A distancia", src: "Uldaman (Galgann Flamartillo)", note: "Arma de fuego para el tramo 40–50." },
         { n: "Malla «del Mono»", s: "Malla", src: "Subasta y mazmorras", note: "Desde 40 llevas malla: cambia las piezas de cuero por malla con Agilidad." },
-        { n: "Anillo Piedra Negra", q: "r", en: "Blackstone Ring", s: "Anillo", src: "Maraudon (Princesa Theradras)", note: "Agilidad y golpe." }
+        { n: "Anillo Piedra Negra", q: "r", en: "Blackstone Ring", s: "Anillo", src: "Maraudon (Princesa Theradras)", note: "Poder de ataque, golpe y Aguante." }
       ]},
       { from: 50, to: 60, items: [
         { n: "Polainas y guanteletes de demosaurio", q: "u", en: "Devilsaur set", s: "Cuero", src: "Peletería con cuero de Un'Goro", note: "Se siguen usando a nivel 60 por el golpe." },
@@ -375,7 +375,7 @@ WF.classes = {
       { from: 10, to: 20, items: [
         { n: "Verdes «del Búho» o «de Sanación»", specs: ["holy"], s: "Cualquiera", src: "Subasta", note: "Intelecto, Espíritu y poder de sanación." },
         { n: "Escudo «del Oso» o «de Defensa»", specs: ["prot"], s: "Escudo", src: "Subasta o mazmorras", note: "Aguante y defensa para tanquear." },
-        { n: "Martillo poderoso de Smite", specs: ["ret"], q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", src: "Minas de la Muerte (Señor Smite)", note: "La mejor arma del tramo para Reprensión." },
+        { n: "Martillo poderoso de acometida", specs: ["ret"], q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", src: "Minas de la Muerte (Sr. Golpin)", note: "La mejor arma del tramo para Reprensión." },
         { n: "Púa cruel", specs: ["prot", "holy"], q: "r", en: "Cruel Barb", s: "Una mano", src: "Minas de la Muerte (Edwin VanCleef)", note: "Arma de una mano para llevar con escudo." },
         { n: "Recompensas de la Hermandad Defias", s: "Varias", src: "Páramos de Poniente (cadena)", note: "Haz la cadena entera antes de entrar a las Minas." }
       ]},
@@ -387,6 +387,9 @@ WF.classes = {
       { from: 30, to: 40, items: [
         { n: "Poderío de Mograine", specs: ["ret"], q: "r", en: "Mograine's Might", s: "Dos manos", src: "Monasterio Escarlata: Catedral (Mograine)", note: "Maza a dos manos de referencia hasta 40." },
         { n: "Devastador", specs: ["ret"], q: "r", en: "Ravager", s: "Dos manos", src: "Monasterio Escarlata: Armería (Herod)", note: "Alternativa con procs de torbellino." },
+        { n: "Hombreras de Herod", specs: ["prot", "ret"], q: "r", en: "Herod's Shoulder", s: "Malla", src: "Monasterio Escarlata: Armería (Herod)", note: "Aguante y poder de ataque." },
+        { n: "Escudo y malla «del Oso»", specs: ["prot"], s: "Escudo y malla", src: "Subasta y mazmorras", note: "Fuerza y Aguante para tanquear el Monasterio Escarlata." },
+        { n: "Malla «del Búho» o «de Sanación»", specs: ["holy"], s: "Malla", src: "Subasta y mazmorras", note: "Intelecto, Espíritu y poder de sanación." },
         { n: "Sombrero de Melenablanca", specs: ["holy"], q: "r", en: "Whitemane's Chapeau", s: "Cabeza", src: "Monasterio Escarlata: Catedral", note: "Intelecto y poder de sanación para curar mazmorras." }
       ]},
       { from: 40, to: 50, items: [
@@ -396,9 +399,9 @@ WF.classes = {
         { n: "Sul'thraze el Azotador", specs: ["ret"], q: "e", en: "Sul'thraze the Lasher", s: "Dos manos", src: "Zul'Farrak (combinas dos espadas)", note: "Espada a dos manos muy fuerte para el tramo." }
       ]},
       { from: 50, to: 60, items: [
-        { n: "Segadora de arcanita", specs: ["ret"], q: "e", en: "Arcanite Reaper", s: "Dos manos", src: "Herrería", note: "Hacha de referencia previa a banda." },
+        { n: "Segadora de arcanita", specs: ["ret"], q: "r", en: "Arcanite Reaper", s: "Dos manos", src: "Herrería", note: "Hacha de referencia previa a banda." },
         { n: "Set Forjaluz", q: "r", en: "Lightforge", s: "Set de mazmorra", src: "Roca Negra, Scholomance, Stratholme", note: "Tu set de mazmorra." },
-        { n: "Cota del gladiador salvaje", specs: ["ret"], q: "e", en: "Savage Gladiator Chain", s: "Pecho", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Crítico y Agilidad." },
+        { n: "Cota del gladiador salvaje", specs: ["ret"], q: "e", en: "Savage Gladiator Chain", s: "Pecho", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Fuerza, Agilidad, Aguante y crítico." },
         { n: "Yelmo corazón de león", specs: ["ret", "prot"], q: "e", en: "Lionheart Helm", s: "Cabeza", src: "Herrería", note: "Crítico y golpe." },
         { n: "Mano de la justicia", q: "r", en: "Hand of Justice", s: "Abalorio", src: "Profundidades de Roca Negra", note: "Ataque adicional." }
       ]}

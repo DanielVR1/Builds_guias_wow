@@ -1,6 +1,6 @@
 # Bitácora de Leveo
 
-**Guía de leveo del 1 al 60 para World of Warcraft: Forever.** Cubre las 9 clases y sus 27 ramas. Eliges tu personaje una vez y cada página te dice qué hacer a tu nivel.
+**Guía de leveo del 1 al 60 para World of Warcraft: Forever.** Cubre las 9 clases y sus 27 ramas, con Combate feral separado en DPS y tanque: 28 repartos. Eliges tu personaje una vez y cada página te dice qué hacer a tu nivel.
 
 Web estática en español, pensada para escritorio. Se puede instalar y usar sin conexión. No tiene servidor propio, ni compilación, ni dependencias que instalar.
 
@@ -28,6 +28,7 @@ Web estática en español, pensada para escritorio. Se puede instalar y usar sin
 - **Mapa real de Azeroth.** Señala las zonas según tu nivel, numeradas en el orden de tu ruta, con el mapa de cada zona.
 - **Calculadora de talentos.**
   - Reparto nivel a nivel para tu rama, reparto final a 60 y modo libre.
+  - El Druida de Combate feral elige entre DPS (gato) y tanque (oso): cada papel tiene su reparto, su equipo, sus habilidades y sus consejos.
   - Exporta el árbol como imagen.
   - Lista los talentos clave y los puntos flexibles.
 - **Habilidades del instructor por nivel.**
@@ -86,7 +87,7 @@ Servida por HTTP, tras la primera visita funciona sin conexión: las 9 páginas 
 | `profesiones.html` — Profesiones | Guía 1–300 de cada profesión, qué elegir, acampada, Favor del mercader y Legado |
 | `equipo.html` — Equipo | Mejores objetos por tramo, estadísticas y farmeo |
 | `mazmorras.html` — Mazmorras | Mazmorras del 1 al 60, botín para tu rama y bandas |
-| `clase.html` — Clase | Las tres ramas, consejos por nivel, hitos, cambios de Forever y preguntas frecuentes |
+| `clase.html` — Clase | Las ramas de la clase, consejos por nivel, hitos, cambios de Forever y preguntas frecuentes |
 
 Toda la selección viaja en la URL, así que puedes compartir un enlace exacto:
 
@@ -134,7 +135,8 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 │       ├── profesiones/      professions.js (fichas, recomendaciones, acampada, Favor y Legado) y prof-rutas.js (rutas, compra, instructores)
 │       └── objetos.js        Identificadores y fichas de respaldo de los objetos (generado)
 ├── tools/
-│   ├── datos/                validar-datos.js (coherencia de los datos) y objetos.mjs (genera js/data/objetos.js)
+│   ├── comprobar.mjs         Pasa todas las comprobaciones a la vez
+│   ├── datos/                validar-datos.js (coherencia de los datos), contrastar-wowhead.mjs (nombres y calidades) y objetos.mjs (genera js/data/objetos.js)
 │   ├── pruebas/              repaso-navegador.mjs, pruebas-funciones.mjs y navegador.mjs (servidor y Chrome sin ventana que usan los dos primeros)
 │   └── publicar.mjs          Prepara la web para una dirección: canonical, sitemap y robots
 ├── .github/workflows/        Comprobaciones automáticas al subir cambios
@@ -167,18 +169,25 @@ La mayoría de las mejoras son **cambios de datos**: no hace falta tocar la lóg
 Requisitos: Node 22 o posterior y, para los que abren la web, Chrome o Edge instalado.
 
 ```bash
+node tools/comprobar.mjs                   # todo, en paralelo (menos de un minuto)
+```
+
+O cada una por separado:
+
+```bash
 node tools/datos/validar-datos.js          # coherencia de los datos (todas las clases)
 node tools/datos/validar-datos.js druida   # solo una clase
-node tools/pruebas/repaso-navegador.mjs      # 9 clases × 9 páginas en un navegador sin ventana
+node tools/pruebas/repaso-navegador.mjs      # todas las clases y ramas en un navegador sin ventana
 node tools/pruebas/pruebas-funciones.mjs     # cada función de la web
 ```
 
-- **`validar-datos.js`** revisa cada reparto nivel a nivel: puntos por fila, requisitos, rangos máximos y que vaya del 10 al 60 sin huecos. También revisa las celdas y flechas de los árboles, las razas, el equipo, el instructor y las profesiones (rutas sin huecos y lista de la compra igual a la suma de materiales).
+- **`validar-datos.js`** revisa cada reparto nivel a nivel: puntos por fila, requisitos, rangos máximos y que vaya del 10 al 60 sin huecos. También revisa las celdas y flechas de los árboles, las razas, el equipo (que la clase pueda llevarlo y que ninguna rama se quede sin nada en un tramo), los consejos, las novedades, el instructor y las profesiones (rutas sin huecos y lista de la compra igual a la suma de materiales).
 - **`repaso-navegador.mjs`** detecta errores de JavaScript, archivos que no cargan, textos `undefined` o `NaN`, páginas vacías y la barra de personaje partida en dos filas.
-
 - **`pruebas-funciones.mjs`** usa la web como un jugador: busca, comparte, restaura una copia, abre bocadillos, imprime y apaga el servidor para comprobar el uso sin conexión.
 
 Los tres salen con código 1 si encuentran algún problema. Ejecútalos antes de dar un cambio por bueno. GitHub los repite al subir cambios.
+
+Aparte, `node tools/datos/contrastar-wowhead.mjs` compara los nombres y calidades de los objetos con las fichas actuales de Wowhead. Solo informa y necesita conexión: pásalo cuando salga un parche.
 
 ## Publicar
 
@@ -195,12 +204,12 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 | Dato | Estado |
 | --- | --- |
 | Niveles de zona y curva de XP | Confirmados para Forever |
-| Cambios de clase | Notas de Blizzard de septiembre y diciembre de 2026 |
+| Cambios de clase | Notas de Blizzard de septiembre a diciembre de 2026, hasta los ajustes del 18 de diciembre |
 | Árboles de talentos | Filas, columnas, rangos y requisitos contrastados con la calculadora de Wowhead en diciembre de 2026. Origen: guiahunterbm.com y wowtbc.gg (Cazador y Paladín), metabot.gg y zockify.com (las demás) |
-| Repartos de leveo | Revisados el 19 de diciembre de 2026 con las guías de Wowhead e Icy Veins, y comparados con ConquestCapped, Forever Hispano y WoW Forever Tools. Cada rama muestra su fuente y su fecha en Talentos. Las de WoW Forever Tools son provisionales y no deciden ningún reparto |
+| Repartos de leveo | Revisados el 19 de diciembre de 2026 (el del Druida tanque, el 21) con las guías de Wowhead e Icy Veins, y comparados con ConquestCapped, Forever Hispano y WoW Forever Tools. El del Druida tanque sigue la guía de tanque de Wowhead y se ha comparado con Method, Timesaver y Classic WoW Forever. Es anterior a parte de los ajustes de diciembre: si tanqueas bandas a 60, mira sus puntos flexibles. Cada rama muestra su fuente y su fecha en Talentos. Las de WoW Forever Tools son provisionales y no deciden ningún reparto |
 | Mejores habilidades por rama | Selección propia: las que usan la ruta, los consejos y el reparto de cada rama |
 | Instructor | Lista de Forever de method.gg. Sin verificar: Paladín del nivel 50 al 60 y Druida del 43 al 60. Algunos precios de esa fuente van desplazados un nivel |
-| Objetos | Base Classic. Algunos nombres en español son traducción propia: busca por el nombre en inglés que aparece debajo |
+| Objetos | Base Classic. Nombres y calidades contrastados con Wowhead (Forever) el 21 de diciembre de 2026. Los que Forever aún no ha traducido llevan traducción propia: busca por el nombre en inglés que aparece debajo |
 | Fichas de objetos | Wowhead, con datos de Forever. Sin respuesta, wow-classic-items 2.0.1: datos de WoW Classic traducidos, sin los efectos que no valen para Forever. 162 objetos no tienen ficha (nuevos de Forever, estaciones de acampada y encantamientos) |
 | Talentos nuevos de Forever | Nombres en español propios hasta que haya traducción oficial |
 | Razas y clases | Combinaciones de Warcraft Tavern. No está confirmado adónde lleva el barco de los Skyborne al salir de Zephras Isle |
@@ -214,6 +223,6 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 ## Créditos y avisos legales
 
 - Iconos y mapas del juego © Blizzard Entertainment, servidos desde Wowhead. World of Warcraft es una marca de Blizzard Entertainment. Este es un proyecto de fans, sin ánimo de lucro y sin relación con Blizzard.
-- Datos de referencia: Wowhead, Icy Veins, ConquestCapped, Forever Hispano, WoW Forever Tools, method.gg, metabot.gg, zockify.com, guiahunterbm.com, wowtbc.gg, gamer-guides.com y Warcraft Tavern.
+- Datos de referencia: Wowhead, Icy Veins, ConquestCapped, Forever Hispano, WoW Forever Tools, method.gg, Timesaver, Classic WoW Forever, metabot.gg, zockify.com, guiahunterbm.com, wowtbc.gg, gamer-guides.com y Warcraft Tavern.
 - Fichas de respaldo de los objetos: [wow-classic-items](https://github.com/Nakroma/wow-classic-items), de Nakroma (licencia MIT).
 - Tipografías Alegreya (SIL Open Font License) e iconos Lucide (licencia ISC).

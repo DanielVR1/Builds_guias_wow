@@ -49,31 +49,31 @@
         { n: "Piezas verdes «del Oso» y «del Tigre»", s: "Cualquiera", src: "Subasta o botín", note: "Fuerza y Aguante para Armas y Furia." }
       ]},
       { from: 10, to: 20, items: [
-        { n: "Martillo poderoso de Smite", q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", specs: ["armas", "proteccion"], src: "Minas de la Muerte (Sr. Smite)", note: "Maza a dos manos para todo el tramo." },
+        { n: "Martillo poderoso de acometida", q: "r", en: "Smite's Mighty Hammer", s: "Dos manos", specs: ["armas", "proteccion"], src: "Minas de la Muerte (Sr. Golpin)", note: "Maza a dos manos para todo el tramo." },
         { n: "Púa cruel", q: "r", en: "Cruel Barb", s: "Una mano", specs: ["furia"], src: "Minas de la Muerte (Edwin VanCleef)", note: "Espada de una mano para empezar con dos armas." },
         { n: "Malla «del Oso»", s: "Malla", src: "Subasta", note: "Desde 1 ya puedes llevar malla." }
       ]},
       { from: 20, to: 30, items: [
         { n: "Recompensas de Castillo de Colmillo Oscuro", q: "r", s: "Varias", src: "Castillo de Colmillo Oscuro", note: "Revisa las misiones de la mazmorra: dan equipo azul." },
         { n: "Escudo con Aguante", specs: ["proteccion"], s: "Escudo", src: "Subasta o mazmorras", note: "El valor de bloqueo sube el daño de Embate con escudo." },
-        { specs: ["furia"], n: "Cuchilla de carnicero", q: "r", en: "Butcher's Cleaver", s: "Hacha de una mano", src: "Castillo de Colmillo Oscuro (Garrafilada el Carnicero)", note: "Hacha rápida para la mano principal hasta el Monasterio." }
+        { specs: ["furia"], n: "Cuchilla de carnicero", q: "r", en: "Butcher's Cleaver", s: "Hacha de una mano", src: "Castillo de Colmillo Oscuro (Zarpador el Carnicero)", note: "Hacha rápida para la mano principal hasta el Monasterio." }
       ]},
       { from: 30, to: 40, items: [
         { n: "Devastador", q: "r", en: "Ravager", s: "Dos manos", specs: ["armas"], src: "Monasterio Escarlata: Armería (Herod)", note: "Hacha que gira y golpea a todo lo cercano." },
-        { n: "Hombreras de Herod", q: "r", en: "Herod's Shoulder", s: "Malla", src: "Monasterio Escarlata: Armería (Herod)", note: "Fuerza, Agilidad y Aguante." },
+        { n: "Hombreras de Herod", q: "r", en: "Herod's Shoulder", s: "Malla", src: "Monasterio Escarlata: Armería (Herod)", note: "Aguante y poder de ataque." },
         { n: "Armas de una mano «del Tigre»", specs: ["furia"], s: "Una mano", src: "Subasta", note: "Para Furia, la velocidad del arma principal pesa más que la de la secundaria." },
-        { specs: ["armas"], n: "Hacha de torbellino", q: "r", en: "Whirlwind Axe", s: "Hacha a dos manos", src: "Misión de clase de nivel 30 (Bath'rah el Vigía del Viento, Montañas de Alterac)", note: "La mejor arma a dos manos del tramo y no depende de la suerte." }
+        { specs: ["armas"], n: "Hacha espirálica", q: "r", en: "Whirlwind Axe", s: "Hacha a dos manos", src: "Misión de clase de nivel 30 (Bath'rah el Vigía del Viento, Montañas de Alterac)", note: "La mejor arma a dos manos del tramo y no depende de la suerte." }
       ]},
       { from: 40, to: 50, items: [
-        { n: "Sul'thraze el Azotador", q: "r", en: "Sul'thraze the Lasher", s: "Dos manos", specs: ["armas"], src: "Zul'Farrak (une Jang'thraze y Sang'thraze)", note: "Una de las mejores armas a dos manos hasta 60." },
+        { n: "Sul'thraze el Azotador", q: "e", en: "Sul'thraze the Lasher", s: "Dos manos", specs: ["armas"], src: "Zul'Farrak (une Jang'thraze y Sang'thraze)", note: "Una de las mejores armas a dos manos hasta 60." },
         { n: "Placas «del Oso»", s: "Placas", src: "Subasta y mazmorras", note: "Desde 40 llevas placas: cambia la malla por placas." },
-        { specs: ["armas"], n: "El Rompepiedras", q: "r", en: "The Rockpounder", s: "Maza a dos manos", src: "Uldaman (Archaedas)", note: "Maza lenta a dos manos con Fuerza y Agilidad." }
+        { specs: ["armas"], n: "El Rompepiedras", q: "r", en: "The Rockpounder", s: "Maza a dos manos", src: "Uldaman (Archaedas)", note: "Maza lenta a dos manos con Fuerza y crítico." }
       ]},
       { from: 50, to: 60, items: [
         { n: "Set Valor", q: "r", en: "Battlegear of Valor", s: "Set de mazmorra", src: "Roca Negra, Scholomance, Stratholme", note: "Tu set de mazmorra." },
         { n: "Mano de la justicia", q: "r", en: "Hand of Justice", s: "Abalorio", src: "Profundidades de Roca Negra", note: "Ataques adicionales: abalorio previo a banda." },
         { n: "Amplitud de Puño Negro", q: "r", en: "Blackhand's Breadth", s: "Abalorio", src: "Cumbre de Roca Negra superior (Drakkisath)", note: "Crítico." },
-        { n: "Cota de gladiador salvaje", q: "r", en: "Savage Gladiator Chain", s: "Malla", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Pechera de malla con Agilidad y crítico; se sigue usando a 60." }
+        { n: "Cota del gladiador salvaje", q: "e", en: "Savage Gladiator Chain", s: "Malla", src: "Profundidades de Roca Negra (Anillo de la Ley)", note: "Pechera de malla con Fuerza, Agilidad, Aguante y crítico; se sigue usando a 60." }
       ]}
     ],
     specs: {
@@ -112,7 +112,7 @@
           { tree: "Armas", t: "Golpe de lanza", d: "Golpe nuevo de Forever que genera Ira y pega más a gigantes, dragonantes y jinetes." },
           { tree: "Armas", t: "Golpes de barrido", d: "Para tirones de dos o tres enemigos: tus golpes alcanzan a uno más." },
           { tree: "Armas", t: "Maestro de armas y Golpe mortal", d: "Un beneficio según tu tipo de arma y, desde 40, tu golpe principal." },
-          { tree: "Furia", t: "Crueldad, Enfurecer y Golpes temerarios", d: "Crítico, daño extra al recibir golpes e Ira a cambio de salud." }
+          { tree: "Furia", t: "Crueldad, Enfurecer y Golpes temerarios", d: "Crítico, daño extra al atacar o recibir críticos e Ira a cambio de salud." }
         ],
         flexTalents: [
           { t: "Cólera desatada en vez de Ira persistente", when: "Si prefieres generar Ira en combate antes que conservarla entre enemigos." },
@@ -269,7 +269,7 @@
       { id: "a6", n: "Abrumar mejorado", en: "Improved Overpower", r: 1, c: 3, max: 2, i: "inv_sword_05", fv: "cambia", d: "Abrumar tiene hasta un 50 % más de crítico." },
       { id: "a7", n: "Gestión de la ira", en: "Anger Management", r: 2, c: 1, max: 1, i: "spell_holy_blessingofstamina", req: "a5", d: "Generas 1 de Ira cada 3 s en combate y pierdes menos fuera de él." },
       { id: "a8", n: "Heridas profundas", en: "Deep Wounds", r: 2, c: 2, max: 3, i: "ability_backstab", req: "a3", d: "Tus críticos hacen sangrar al objetivo durante 12 s." },
-      { id: "a9", n: "Golpe de lanza", en: "Spearing Strike", r: 3, c: 0, max: 1, i: "inv_spear_01", fv: "nuevo", d: "Golpe del 75 % del daño del arma que genera Ira; hace el doble a gigantes, dragonantes y jinetes, y los desmonta. Actitud de batalla." },
+      { id: "a9", n: "Golpe de lanza", en: "Spearing Strike", r: 3, c: 0, max: 1, i: "inv_spear_01", fv: "nuevo", d: "Golpe del 75 % del daño del arma que genera 15 de Ira; hace el doble a gigantes, dragonantes y jinetes, y los desmonta. 15 s de reutilización. Actitud de batalla." },
       { id: "a10", n: "Especialización en armas de dos manos", en: "Two-Handed Weapon Specialization", r: 3, c: 1, max: 3, i: "inv_axe_09", fv: "cambia", d: "Hasta un 6 % más de daño con armas a dos manos." },
       { id: "a11", n: "Empalar", en: "Impale", r: 3, c: 2, max: 2, i: "ability_searingarrow", req: "a8", d: "Los críticos de tus habilidades hacen hasta un 20 % más de daño." },
       { id: "a12", n: "Emoción sangrienta", en: "Bloodthrill", r: 4, c: 0, max: 2, i: "inv_sword_01", fv: "nuevo", d: "Tus golpes con el arma principal contra objetivos con Desgarrar pueden activar Abrumar." },
@@ -277,7 +277,7 @@
       { id: "a14", n: "Maestro de armas", en: "Weaponmaster", r: 4, c: 2, max: 5, i: "garrison_weaponupgrade", fv: "cambia", d: "Bonificación según el arma: hachas y armas de asta, +5 % de crítico; mazas y bastones ignoran un 15 % de armadura; espadas, 5 % de ataque adicional." },
       { id: "a15", n: "Embate mejorado", en: "Improved Slam", r: 5, c: 0, max: 2, i: "ability_warrior_decisivestrike", fv: "cambia", d: "Embate se lanza más rápido, se reutiliza antes y ya no retrasa tu golpe automático." },
       { id: "a16", n: "Seccionar mejorado", en: "Improved Hamstring", r: 5, c: 2, max: 3, i: "ability_shockwave", d: "Seccionar puede inmovilizar al objetivo 5 s." },
-      { id: "a17", n: "Golpe mortal", en: "Mortal Strike", r: 6, c: 1, max: 1, i: "ability_warrior_savageblow", req: "a13", fv: "cambia", d: "Golpe fuerte con el arma que reduce un 50 % la curación que recibe el objetivo durante 10 s." }
+      { id: "a17", n: "Golpe mortal", en: "Mortal Strike", r: 6, c: 1, max: 1, i: "ability_warrior_savageblow", req: "a13", fv: "cambia", d: "Golpe del 150 % del daño del arma que reduce un 50 % la curación que recibe el objetivo durante 10 s." }
     ]},
     { id: "fury", name: "Furia", talents: [
       { id: "f1", n: "Voz atronadora", en: "Booming Voice", r: 0, c: 1, max: 5, i: "spell_nature_purge", fv: "cambia", d: "Tus gritos llegan hasta un 50 % más lejos y cuestan hasta un 25 % menos de Ira." },
@@ -287,7 +287,7 @@
       { id: "f5", n: "Precisión furiosa", en: "Furious Precision", r: 2, c: 0, max: 3, i: "ability_warrior_incite", fv: "nuevo", d: "Hasta un 10 % más de probabilidad de golpe con la mano secundaria." },
       { id: "f6", n: "Aullido perforador", en: "Piercing Howl", r: 2, c: 1, max: 1, i: "spell_shadow_deathscream", d: "Aturde a los enemigos cercanos: un 50 % más lentos durante 6 s." },
       { id: "f7", n: "Locura sangrienta", en: "Blood Craze", r: 2, c: 2, max: 3, i: "spell_shadow_summonimp", d: "Tras recibir un crítico o un golpe muy fuerte, recuperas salud durante 6 s." },
-      { id: "f8", n: "Enfurecer", en: "Enrage", r: 2, c: 3, max: 5, i: "spell_shadow_unholyfrenzy", fv: "cambia", d: "Al recibir daño puedes enfurecerte: hasta un 10 % más de daño Físico durante 12 s." },
+      { id: "f8", n: "Enfurecer", en: "Enrage", r: 2, c: 3, max: 5, i: "spell_shadow_unholyfrenzy", fv: "cambia", d: "Tus ataques tienen un 30 % de probabilidad de darte hasta un 10 % más de daño Físico durante 12 s; si recibes un crítico, es seguro y sube hasta un 25 %." },
       { id: "f9", n: "Especialización en doble empuñadura", en: "Dual Wield Specialization", r: 3, c: 0, max: 5, i: "ability_dualwield", d: "Hasta un 25 % más de daño y un 50 % más de Ira con la mano secundaria." },
       { id: "f10", n: "Golpes temerarios", en: "Reckless Swings", r: 3, c: 1, max: 1, i: "ability_warrior_bloodfrenzy", fv: "nuevo", d: "Tus 4 siguientes golpes dan 5 de Ira extra durante 8 s. Cuesta salud; 15 s de reutilización." },
       { id: "f11", n: "Ejecutar mejorado", en: "Improved Execute", r: 3, c: 3, max: 2, i: "inv_sword_48", fv: "cambia", d: "Ejecutar cuesta menos Ira." },
@@ -302,7 +302,7 @@
     { id: "prot", name: "Protección", talents: [
       { id: "p1", n: "Ira sangrienta mejorada", en: "Improved Bloodrage", r: 0, c: 0, max: 2, i: "ability_racial_bloodrage", fv: "cambia", d: "Ira sangrienta da hasta un 50 % más de Ira." },
       { id: "p2", n: "Especialización en escudos", en: "Shield Specialization", r: 0, c: 1, max: 5, i: "inv_shield_06", fv: "cambia", d: "Hasta un 5 % más de bloqueo; al bloquear puedes ganar 5 de Ira." },
-      { id: "p3", n: "Voluntad de hierro", en: "Iron Will", r: 0, c: 2, max: 5, i: "spell_magic_magearmor", fv: "nuevo", d: "Aturdimientos y miedos sobre ti duran menos. Metabot lo da con 5 rangos; zockify, con 3." },
+      { id: "p3", n: "Voluntad de hierro", en: "Iron Will", r: 0, c: 2, max: 3, i: "spell_magic_magearmor", fv: "nuevo", d: "Los aturdimientos y los miedos sobre ti duran hasta un 15 % menos. Desde el 15 de diciembre tiene 3 rangos." },
       { id: "p4", n: "Revancha mejorada", en: "Improved Revenge", r: 1, c: 2, max: 3, i: "ability_warrior_revenge", fv: "cambia", d: "Revancha hace hasta un 60 % más de daño." },
       { id: "p5", n: "Anticipación", en: "Anticipation", r: 1, c: 0, max: 5, i: "spell_nature_mirrorimage", fv: "cambia", d: "Hasta 20 puntos más de defensa." },
       { id: "p6", n: "Atronar mejorado", en: "Improved Thunder Clap", r: 1, c: 3, max: 3, i: "ability_thunderclap", fv: "cambia", d: "Atronar cuesta menos Ira." },

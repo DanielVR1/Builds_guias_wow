@@ -1,4 +1,4 @@
-/* Página «Clase y ramas»: las tres ramas, consejos por nivel, hitos, cambios de Forever y preguntas. */
+/* Página «Clase y ramas»: las ramas, consejos por nivel, hitos, cambios de Forever y preguntas. */
 (function () {
   "use strict";
 

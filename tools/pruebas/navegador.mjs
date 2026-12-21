@@ -13,6 +13,10 @@ import { fileURLToPath } from "node:url";
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
 
+/* Aviso interno de Chrome: al recargar muy seguido, a veces cambia de página sin la animación de @view-transition.
+   No viene del código de la web ni afecta a la página, y salta al azar. Se ignora solo este mensaje exacto. */
+const SKIPPED = "InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled";
+
 function findBrowser() {
   if (process.env.CHROME) return process.env.CHROME;
   const c = process.platform === "win32" ? [
@@ -73,7 +77,10 @@ export async function open() {
     const urls = {}, waiters = [];
     const page = { logs: [], browserContextId: ctx.browserContextId, send: (m, p) => call(sessionId, m, p) };
     sessions[sessionId] = (method, p) => {
-      if (method === "Runtime.exceptionThrown") page.logs.push("Excepción: " + (p.exceptionDetails.exception?.description || p.exceptionDetails.text).split("\n")[0]);
+      if (method === "Runtime.exceptionThrown") {
+        const text = (p.exceptionDetails.exception?.description || p.exceptionDetails.text).split("\n")[0];
+        if (text !== SKIPPED) page.logs.push("Excepción: " + text);
+      }
       if (method === "Runtime.consoleAPICalled" && p.type === "error") page.logs.push("console.error: " + p.args.map(a => a.value ?? a.description).join(" "));
       /* Solo cuentan los fallos de archivos propios; los CDN externos (Wowhead, fuentes) pueden fallar sin conexión. */
       if (method === "Network.requestWillBeSent") urls[p.requestId] = p.request.url;
@@ -90,8 +97,8 @@ export async function open() {
     page.goto = async url => {
       page.logs = [];
       const l = page.loaded();
-      await page.send("Page.navigate", { url: /^\w+:/.test(url) ? url : BASE + "/" + url });
-      await l;
+      const nav = await page.send("Page.navigate", { url: /^\w+:/.test(url) ? url : BASE + "/" + url });
+      if (nav.loaderId) await l;      // sin loaderId solo ha cambiado el ancla: la página no se vuelve a cargar
     };
     page.eval = async expression => {
       const r = await page.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture: true });
