@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1280">
   <title>Talentos: Bitácora de Leveo</title>
-  <meta name="description" content="Calculadora de talentos de las 9 clases de WoW: Forever con el reparto de leveo de cada rama.">
+  <meta name="description" content="Calculadora de talentos de las 9 clases de WoW: Forever con el reparto de leveo y los talentos de Legado de cada rama.">
   <meta name="theme-color" content="#12100d">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Bitácora de Leveo">
   <meta property="og:title" content="Talentos: Bitácora de Leveo">
-  <meta property="og:description" content="Calculadora de talentos de las 9 clases de WoW: Forever con el reparto de leveo de cada rama.">
+  <meta property="og:description" content="Calculadora de talentos de las 9 clases de WoW: Forever con el reparto de leveo y los talentos de Legado de cada rama.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L28 16 L16 30 L4 16Z' fill='%23d9b26a'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,7 @@
         <button type="button" role="tab" data-panel="tpKey" aria-controls="tpKey">Talentos clave</button>
         <button type="button" role="tab" data-panel="tpFlex" aria-controls="tpFlex">Puntos flexibles</button>
         <button type="button" role="tab" data-panel="tpRanks" aria-controls="tpRanks">Rangos entrenables</button>
+        <button type="button" role="tab" data-panel="tpLegacy" aria-controls="tpLegacy">Legado</button>
       </div>
 
       <div id="tpCalc" role="tabpanel" aria-label="Calculadora">
@@ -82,7 +83,26 @@
         <ul class="rank-legend" id="rankLegend"></ul>
         <div class="rank-list" id="rankList"></div>
       </div>
-      <p class="fine"><span id="talSource"></span> Los talentos nuevos o cambiados respecto a Classic llevan su marca. Un punto por nivel desde el 10; cada fila pide 5 puntos más en su árbol. Iconos del juego vía Wowhead.</p>
+      <div id="tpLegacy" role="tabpanel" aria-label="Legado" hidden>
+        <div class="tal-intro" id="lgIntro"></div>
+        <div class="seg tal-modes" id="lgGoals" role="radiogroup" aria-label="Objetivo del Legado"></div>
+        <div class="tal-calc" id="lgCalc">
+          <div class="tal-bar lg-bar">
+            <span class="lg-count">
+              <button type="button" class="lv-btn" id="lgLess" aria-label="Un punto menos">−</button>
+              <span class="tal-split" id="lgPts" aria-live="polite"></span>
+              <button type="button" class="lv-btn" id="lgMore" aria-label="Un punto más">+</button>
+            </span>
+            <span class="lg-next" id="lgNext"></span>
+            <span class="tal-bar-actions"><button type="button" class="ghost" id="lgAuto">Usar los de mi nivel</button></span>
+          </div>
+          <p class="tal-warn" id="lgWarn"></p>
+          <div class="trees lg-trees" id="lgTrees"></div>
+          <div class="tal-tip" id="lgTip" role="tooltip" hidden></div>
+        </div>
+        <div id="lgBody"></div>
+      </div>
+      <p class="fine" id="talFine"><span id="talSource"></span> Los talentos nuevos o cambiados respecto a Classic llevan su marca. Un punto por nivel desde el 10; cada fila pide 5 puntos más en su árbol. Iconos del juego vía Wowhead.</p>
     </section>
   </main>
 
@@ -100,11 +120,13 @@
   <script src="js/data/clases/mago.js"></script>
   <script src="js/data/clases/brujo.js"></script>
   <script src="js/data/clases/druida.js"></script>
+  <script src="js/data/mundo/legado.js"></script>
   <script src="js/core/core.js"></script>
   <script src="js/core/ui.js"></script>
   <script src="js/pages/talentos.js"></script>
   <script src="js/pages/entrenador.js"></script>
-  <script>WF.TalentCalc.init(); WF.Trainer.init(); WF.core.start();</script>
+  <script src="js/pages/legado.js"></script>
+  <script>WF.TalentCalc.init(); WF.Trainer.init(); WF.Legacy.init(); WF.core.start();</script>
   <div id="ready" hidden></div>
 </body>
 </html>

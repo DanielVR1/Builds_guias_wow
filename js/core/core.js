@@ -254,6 +254,65 @@
     };
   }
 
+  /* ---------- Talentos de Legado (js/data/mundo/legado.js) ----------
+     Los puntos son de la cuenta: se guardan en wf:legado, sin clase. Sin apuntar, se calculan con el nivel. */
+  var legacy = {
+    talent: function (id) {
+      var res = null;
+      WF.legacy.trees.forEach(function (tr) { tr.talents.forEach(function (t) { if (t.id === id) res = { t: t, tree: tr }; }); });
+      return res;
+    },
+    /* Efecto de un talento con ese rango. */
+    text: function (t, rank) {
+      function at(list) { return list ? list[Math.max(1, rank) - 1] : ""; }
+      return t.d.replace(/\{v\}/g, at(t.v)).replace("{w}", at(t.w)).replace(/ %/g, "\u00a0%");
+    },
+    goal: function () {
+      var g = store.get("wf:legado", {}).goal;
+      return g === "leveo" || (g && has(WF.legacy.goals, g)) ? g : state.level === MAX ? "mazmorras" : "leveo";
+    },
+    /* Puntos de un primer personaje a ese nivel, haciendo los retos de la ruta. */
+    auto: function (lvl) { return WF.legacy.route.filter(function (r) { return lvl >= r.lvl; }).length; },
+    /* Los que ha apuntado el usuario, o null. */
+    saved: function () {
+      var n = store.get("wf:legado", {}).pts;
+      return typeof n === "number" ? Math.max(0, Math.min(WF.legacy.cap, n)) : null;
+    },
+    points: function () { var n = legacy.saved(); return n === null ? legacy.auto(state.level) : n; },
+    save: function (change) { store.set("wf:legado", Object.assign({}, store.get("wf:legado", {}), change)); },
+    /* Mejor reparto de tu rama para ese objetivo y esos puntos: [[talento, rangos], …] en orden. */
+    build: function (goal, pts) {
+      var L = WF.legacy, g = L.goals[goal], own = L.specs[state.cls][state.spec];
+      if (goal === "leveo") return pts <= L.small ? own.few : own.many;
+      return g.noReagent && !L.reagents[state.cls] ? g.noReagent : g.build;
+    },
+    /* Talento y rango que toca en el punto número n. */
+    point: function (build, n) {
+      var left = n, res = null;
+      build.forEach(function (b) {
+        if (!res && left <= b[1]) res = { t: legacy.talent(b[0]).t, tree: legacy.talent(b[0]).tree, rank: left };
+        left -= b[1];
+      });
+      return res;
+    },
+    /* Rangos puestos con esos puntos: { talento: rango }. */
+    ranks: function (build, pts) {
+      var out = {};
+      for (var n = 1; n <= pts; n++) { var p = legacy.point(build, n); if (p) out[p.t.id] = p.rank; }
+      return out;
+    },
+    /* «Bien descansado 5/5 y Talentoso 1/5» */
+    summary: function (build, pts) {
+      var r = legacy.ranks(build, pts);
+      return Object.keys(r).map(function (k) { var t = legacy.talent(k).t; return t.n + " " + r[k] + "/" + t.max; }).join(", ").replace(/, ([^,]*)$/, " y $1");
+    },
+    /* Pasar de 5 puntos obliga a reiniciar cuando el reparto largo no empieza por el corto. */
+    resets: function () {
+      var L = WF.legacy, few = legacy.ranks(legacy.build("leveo", L.small), L.small), many = legacy.ranks(legacy.build("leveo", L.cap), L.small);
+      return Object.keys(few).some(function (k) { return few[k] !== many[k]; });
+    }
+  };
+
   /* ---------- Cabecera y barra de personaje ---------- */
 
   function buildShell() {
@@ -541,7 +600,7 @@
     cls: cls, spec: spec, racesFor: racesFor, clsIcon: clsIcon, specIcon: specIcon,
     segmentFor: segmentFor, segments: segments, hubOf: hubOf,
     talentFor: talentFor, rankAt: rankAt, nextTrainLevel: nextTrainLevel, spellsAt: spellsAt, prioOf: prioOf,
-    dungeonVisible: dungeonVisible, bracket: bracket, inRange: inRange, gearFor: gearFor,
+    dungeonVisible: dungeonVisible, bracket: bracket, inRange: inRange, gearFor: gearFor, legacy: legacy,
     query: query, setLevel: setLevel, drawIcons: drawIcons,
     setSpec: function (s) { if (cls().specs[s]) { state.spec = s; render(false); } },
     onRender: function (fn) { renderers.push(fn); },

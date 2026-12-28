@@ -334,8 +334,11 @@
       '<div class="pf-two"><div>' + table(["Encargo", "Requisito", "Reputación"], plain(w.rows)) + "</div><div>" + table(["Misión única", "Objetivo", "Recompensa"], plain(w.quests)) + "</div></div>" +
       '<p class="pf-note">' + esc(w.note) + "</p>" +
       '<h2 class="sub">Legado de profesiones</h2><p class="tp-lead">' + esc(l.lead) + "</p>" +
-      table(["Ventaja", "Árbol", "Rangos", "Efecto", "Cuándo compensa"], l.perks.map(function (p) { return ["<b>" + esc(p[0]) + "</b>", esc(p[1]), p[2], esc(p[3]), esc(p[4])]; })) +
-      '<p class="pf-note">Las ventajas van con su nombre en inglés: falta contrastar la traducción oficial.</p>';
+      table(["Talento", "Árbol", "Rangos", "Efecto al máximo", "Cuándo compensa"], l.perks.map(function (p) {
+        var f = C.legacy.talent(p[0]), t = f.t;
+        return [C.icon(t.i, "ico xs pf-ic") + C.whName({ id: t.sp, type: "spell" }, esc(t.n)), esc(f.tree.n), t.max, esc(C.legacy.text(t, t.max)), esc(p[1])];
+      })) +
+      '<p class="pf-note"><a href="talentos.html' + C.query() + '#legado">Ver los tres árboles y el mejor reparto para tu rama</a></p>';
   }
 
   /* ---------- Pintado y eventos ---------- */

@@ -724,19 +724,20 @@ WF.profs = {
 
   legacy: {
     lead: "Ganas 1 punto de Legado la primera vez que un personaje de tu cuenta llega a 150, 225 y 300 en cada profesión de fabricación. Las de recolección no dan puntos.",
+    /* [talento de WF.legacy (js/data/mundo/legado.js), cuándo compensa] */
     perks: [
-      ["Working Overtime", "Profesiones", 5, "4 % por rango de ganar un punto de habilidad extra (hasta 20 %).", "La mejor si vas a subir varias profesiones o un segundo personaje."],
-      ["Bountiful Harvest", "Profesiones", 5, "20 % por rango de encontrar más materiales escasos (hasta 100 %).", "Para recolectores: en el último rango los duplica."],
-      ["Master Chef", "Profesiones", 5, "Probabilidad de cocinar un plato extra.", "Compensa con pescado caro."],
-      ["Performance Bonus", "Profesiones", 3, "5, 10 o 15 % de recibir el doble de Favor por una caja.", "Pide 5 puntos en el árbol."],
-      ["Luremaster", "Profesiones", 2, "Con un señuelo puesto, 25 % de pescar una pieza extra.", "Para quien vende pescado."],
-      ["Bartering", "Profesiones", 2, "5 % de descuento en todos los vendedores. No incluye entrenar ni reparar.", "Útil en cualquier personaje."],
-      ["Dedicated Study", "Profesiones", 1, "Cada 23 horas, +1 a tu profesión más baja.", "Pide 10 puntos. Ideal para la Pesca."],
-      ["Field Guide", "Aventura", 3, "Reduce la reutilización de los objetos de acampada (8 % el primer rango).", "Si acampas mucho."],
-      ["Field Medicine", "Aventura", 2, "Acorta 5 s la espera entre vendas. No funciona en mazmorras, bandas ni campos de batalla.", "Para subir en solitario."],
-      ["Gourmand", "Ingenio", 3, "La comida dura un 33 % más.", "Más tiempo con el 5 % de experiencia."],
-      ["Reagent Economy", "Ingenio", 1, "Los objetos de acampada de 20 no gastan materiales, ni tus hechizos componentes de vendedor.", "Barata y cómoda."],
-      ["Permanence", "Ingenio", 2, "Las ventajas de la hoguera duran un 50 % más.", "Muy buena con la acampada."]
+      ["overtime", "La mejor si vas a subir varias profesiones o un segundo personaje."],
+      ["harvest", "Para recolectores: en el último rango los duplica."],
+      ["chef", "Compensa con pescado caro."],
+      ["bonus", "Pide 5 puntos en el árbol."],
+      ["bait", "Para quien vende pescado."],
+      ["barter", "Útil en cualquier personaje."],
+      ["study", "Pide 10 puntos. Ideal para la Pesca."],
+      ["guide", "Si acampas mucho."],
+      ["medic", "Para subir en solitario."],
+      ["gourmand", "Más tiempo con el 5 % de experiencia."],
+      ["reagent", "Barata y cómoda."],
+      ["permanence", "Muy buena con la acampada."]
     ]
   },
 

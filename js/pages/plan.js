@@ -5,6 +5,19 @@
   var WF = window.WF, C = WF.core, $ = C.$, esc = C.esc, MAX = C.MAX;
   var TOTAL_XP = WF.xpToNext.reduce(function (a, b) { return a + b; }, 0);
 
+  /* Reto de Legado que toca a ese nivel y en qué poner el punto. Con los puntos apuntados a mano no se sabe
+     qué retos tienes hechos: solo salen los de nivel de tu clase. */
+  function legacyStep(lvl) {
+    var G = C.legacy, i = WF.legacy.route.map(function (r) { return r.lvl; }).indexOf(lvl), r = WF.legacy.route[i];
+    if (!r || (G.saved() !== null && !r.exact)) return "";
+    var what = "Reto de Legado: " + r.t.replace("{clase}", C.cls().name) + ". ", n = i + 1;
+    if (G.saved() !== null) return what + "Te da un punto si es la primera vez en tu cuenta.";
+    if (lvl === MAX) return what + "Talentoso ya no hace nada a 60: reinicia y pasa al reparto de mazmorras.";
+    if (n === WF.legacy.small + 1 && G.resets()) return what + "Reinicia el Legado en el instructor (10 de oro) y pon " + G.summary(G.build("leveo", n), n) + ".";
+    var p = G.point(G.build("leveo", n), n);
+    return what + "Pon el punto " + n + " en " + p.t.n + " (" + p.rank + "/" + p.t.max + ").";
+  }
+
   function stepsFor(lvl) {
     var s = C.state, c = C.cls(), sp = C.spec(), steps = [];
     var spells = C.spellsAt(lvl);
@@ -28,6 +41,9 @@
     if (r) steps.push({ kind: "spec", text: r.text });
     var seg = C.segmentFor(lvl);
     if (seg) seg.steps.forEach(function (x) { steps.push({ kind: "route", text: x }); });
+    /* Al final: las casillas marcadas se guardan por su número y así no se mueven. */
+    var lg = legacyStep(lvl);
+    if (lg) steps.push({ kind: "legacy", text: lg });
     return steps;
   }
 
@@ -82,7 +98,7 @@
     $("planLvl").textContent = lvl;
     var key = "wf:steps:" + [s.cls, s.spec, s.faction, s.race, lvl].join(":");
     var checked = C.store.get(key, []);
-    var labels = { train: "Instructor", talent: "Talento", milestone: "Hito de clase", dungeon: "Mazmorra", spec: "Para tu rama: " + C.spec().name };
+    var labels = { train: "Instructor", talent: "Talento", milestone: "Hito de clase", dungeon: "Mazmorra", legacy: "Legado", spec: "Para tu rama: " + C.spec().name };
     function item(x, i) {
       var id = "st-" + i;
       return '<li><label for="' + id + '"><input type="checkbox" id="' + id + '" data-i="' + i + '"' +
@@ -118,6 +134,15 @@
     $("nextUp").innerHTML = html;
   }
 
+  function renderLegacy() {
+    var G = C.legacy, pts = G.points(), goal = G.goal(), p = pts && G.point(G.build(goal, pts), pts);
+    $("legacy").innerHTML = p
+      ? '<div class="talent-row">' + C.icon(p.t.i, "ico lg", "") + '<div><p class="talent-name">' + esc(p.t.n) + "</p>" +
+        '<p class="talent-meta">' + esc(p.tree.n) + ", " + p.rank + "/" + p.t.max + ". Punto " + pts + " de " + WF.legacy.cap + ".</p></div></div>"
+      : '<p class="empty">El primer punto puede llegar a nivel ' + WF.legacy.route[0].lvl + ".</p>";
+    $("legacyLink").href = "talentos.html" + C.query() + "#legado";
+  }
+
   function renderSide() {
     var c = C.cls(), lvl = C.state.level, spells = C.spellsAt(lvl);
     var prioName = { clave: "clave", util: "útil", opcional: "opcional" };
@@ -149,6 +174,7 @@
         }).join("")
       : '<li class="empty">' + (lvl < 12 ? "La primera mazmorra se abre hacia el nivel 13." : "Ninguna a tu nivel en tu facción.") + "</li>";
     $("talentLink").href = "talentos.html" + C.query();
+    renderLegacy();
   }
 
   C.onRender(function (s, animate) {

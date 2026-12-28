@@ -619,6 +619,25 @@ kbd { padding: .05rem .4rem; background: var(--leather-3); border: 1px solid var
 .ri-rank { color: var(--bone-dim); font-size: .82rem; margin-left: .4rem; }
 .rank-items .prio { margin-left: .45rem; }
 
+/* ---------- Legado (pestaña de Talentos) ---------- */
+
+.lg-count { display: inline-flex; align-items: center; gap: .5rem; }
+.lg-count .tal-split { min-width: 5.2rem; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.lg-count small { font-size: 1.1rem; color: var(--bone-dim); }
+.lg-next b { color: var(--accent); font-weight: 600; }
+.lg-next small { display: block; color: var(--bone-dim); font-size: .88rem; }
+.lg-trees .tree-grid { width: max-content; grid-template-columns: repeat(3, var(--s)); grid-template-rows: repeat(4, var(--s)); --g: 24px; padding-bottom: .4rem; }
+.lg-trees .tal { cursor: pointer; }
+.lg-levels td:first-child, .lg-ch td:nth-child(2) { width: 6rem; }
+.lg-levels td:nth-child(2) { width: 46%; }
+.lg-what .ico { vertical-align: -.35em; margin-right: .5rem; }
+.lg-ch .pf-n { line-height: 1.6; }
+.lg-count .lv-btn { height: 2rem; border: 1px solid var(--stitch); color: var(--bone); font-size: 1.2rem; }
+.lg-ch td:first-child { width: 14rem; }
+#lgBody > .sub { margin-top: 2.2rem; }
+#lgBody .flex .ico { vertical-align: -.35em; margin-right: .5rem; }
+#lgBody .tal-order button { height: 100%; grid-template-columns: 7rem 22px 1fr auto; }
+
 /* ---------- Equipo ---------- */
 
 .gear-grid, .class-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 3rem; }

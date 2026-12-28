@@ -5,7 +5,7 @@
  * Revisa razas, árboles (celdas, flechas de requisito), repartos de cada rama nivel a nivel
  * (puntos por fila, requisitos, rangos máximos, del 10 al 60 sin huecos), consejos del 1 al 60, equipo (que la clase
  * pueda llevarlo y que ninguna rama se quede sin nada en un tramo) e instructor.
- * Sin clase indicada revisa también las noticias, que un objeto se llame igual en todas las clases y las profesiones: rutas sin huecos, lista de la compra igual a la suma
+ * Sin clase indicada revisa también el Legado (repartos punto a punto de las 28 ramas), las noticias, que un objeto se llame igual en todas las clases y las profesiones: rutas sin huecos, lista de la compra igual a la suma
  * de materiales, instructores, objetos @{…} con su traducción y recomendaciones por clase.
  * Sale con código 1 si hay errores; los avisos no cuentan como error.
  */
@@ -14,7 +14,7 @@ const root = path.join(__dirname, "..", ".."), only = process.argv[2];
 const ctx = { window: {}, console };
 ctx.window.WF = {}; ctx.WF = ctx.window.WF;
 vm.createContext(ctx);
-const files = ["mundo/world.js", "cazador-paladin/classes.js", "cazador-paladin/talents.js", "cazador-paladin/spells.js"].map(f => "js/data/" + f)
+const files = ["mundo/world.js", "mundo/legado.js", "cazador-paladin/classes.js", "cazador-paladin/talents.js", "cazador-paladin/spells.js"].map(f => "js/data/" + f)
   .concat(fs.readdirSync(path.join(root, "js/data/clases")).map(f => "js/data/clases/" + f), ["js/data/profesiones/professions.js", "js/data/profesiones/prof-rutas.js", "js/data/objetos.js"]);
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
 const WF = ctx.WF;
@@ -192,6 +192,58 @@ if (!only) {
     if (n.cls && !WF.classes[n.cls]) err("noticias", "clase " + n.cls);
     if (!n.text) err("noticias", "sin texto en " + n.date);
   });
+}
+// Legado: árboles, retos y repartos punto a punto
+if (!only) {
+  const L = WF.legacy, all = {};
+  L.trees.forEach(tr => {
+    const cells = {};
+    tr.talents.forEach(t => {
+      if (all[t.id]) err("legado", "id repetido " + t.id);
+      all[t.id] = { t, tree: tr.id };
+      if (cells[t.r + ":" + t.c]) err("legado", "celda ocupada por " + t.n);
+      cells[t.r + ":" + t.c] = 1;
+      if (!t.n || !t.en || !t.sp || !t.i || !t.d || !t.max) err("legado", "faltan campos en " + t.id);
+      [t.v, t.w].forEach(x => { if (x && x.length !== t.max) err("legado", t.n + ": valores por rango"); });
+      if (/\{v\}/.test(t.d) !== !!t.v || /\{w\}/.test(t.d) !== !!t.w) err("legado", t.n + ": texto y valores no cuadran");
+    });
+    tr.talents.forEach(t => { if (t.req && !(all[t.req] && all[t.req].tree === tr.id && all[t.req].t.r === t.r && all[t.req].t.c < t.c)) err("legado", t.n + ": requisito " + t.req); });
+  });
+  const check = (who, build, total) => {
+    const ranks = {}, spent = {};
+    let n = 0;
+    build.forEach(([id, k]) => {
+      const f = all[id];
+      if (!f) { err("legado", who + ": talento " + id); return; }
+      for (let i = 0; i < k; i++, n++) {
+        if ((spent[f.tree] || 0) < f.t.pts) err("legado", who + ": punto " + (n + 1) + ", " + f.t.n + " pide " + f.t.pts + " en su árbol");
+        if (f.t.req && ranks[f.t.req] !== all[f.t.req].t.max) err("legado", who + ": punto " + (n + 1) + ", " + f.t.n + " sin su requisito");
+        ranks[id] = (ranks[id] || 0) + 1; spent[f.tree] = (spent[f.tree] || 0) + 1;
+      }
+      if (ranks[id] > f.t.max) err("legado", who + ": " + f.t.n + " pasa del máximo");
+    });
+    if (n !== total) err("legado", who + ": suma " + n + " puntos y no " + total);
+  };
+  const alts = (who, list) => list.forEach(a => { if (!all[a[0]] || !a[1]) err("legado", who + ": alternativa " + a[0]); });
+  Object.keys(WF.classes).forEach(k => {
+    const own = L.specs[k] || {};
+    Object.keys(WF.classes[k].specs).forEach(s => {
+      const x = own[s], who = k + "/" + s;
+      if (!x) { err("legado", "falta " + who); return; }
+      check(who + " (hasta " + L.small + ")", x.few, L.small);
+      check(who, x.many, L.cap);
+      if (!x.why || !/^\d+ de [a-z]+ de \d{4}$/.test(x.d) || !(x.own >= 0 && x.own <= L.cap)) err("legado", who + ": faltan why, d u own");
+      alts(who, x.alt);
+    });
+    Object.keys(own).forEach(s => { if (!WF.classes[k].specs[s]) err("legado", "rama desconocida " + k + "/" + s); });
+  });
+  Object.keys(L.goals).forEach(g => { check(g, L.goals[g].build, L.cap); if (L.goals[g].noReagent) check(g + " sin componentes", L.goals[g].noReagent, L.cap); alts(g, L.goals[g].alt); });
+  Object.keys(L.reagents).forEach(k => { if (!WF.classes[k]) err("legado", "componentes de " + k); });
+  L.route.forEach((r, i) => { if (!r.t || r.lvl < 1 || r.lvl > 60 || (i && r.lvl <= L.route[i - 1].lvl)) err("legado", "ruta desordenada en " + r.lvl); });
+  const sum = L.challenges.reduce((a, c) => a + c[1], 0);
+  if (sum !== 65) err("legado", "los retos suman " + sum + " y son 65");
+  WF.profs.legacy.perks.forEach(p => { if (!all[p[0]]) err("profesiones", "talento de Legado " + p[0]); });
+  console.log("  legado: " + Object.keys(all).length + " talentos, " + Object.values(L.specs).reduce((a, c) => a + Object.keys(c).length, 0) + " ramas");
 }
 // Profesiones
 if (!only) {

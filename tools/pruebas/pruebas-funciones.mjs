@@ -28,7 +28,7 @@ const web = await open();
 const noErrors = p => assert.deepEqual(p.logs, []);
 const type = (p, text) => p.eval(`(() => { const i = document.getElementById("srInput"); i.value = ${J(text)}; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
 const results = p => p.eval(`[...document.querySelectorAll("#srList li")].map(l => [l.querySelector(".sr-type").textContent, l.querySelector("b").textContent, (l.querySelector("small") || {}).textContent || ""])`);
-const openSearch = async p => { await p.key("k", { modifiers: 2, code: "KeyK" }); await p.until(`document.getElementById("dlgSearch").open && window.WF.profs && window.WF.pets`); };
+const openSearch = async p => { await p.key("k", { modifiers: 2, code: "KeyK" }); await p.until(`document.getElementById("dlgSearch").open && window.WF.profs && window.WF.pets && window.WF.legacy`); };
 const visible = sel => `(() => { const e = ${sel}; if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; })()`;
 
 /* Responde por Wowhead. fn(id) devuelve el objeto JSON, o null para simular que no hay conexión. */
@@ -121,6 +121,55 @@ test("Druida: Combate feral se elige entre DPS y tanque", async p => {
   noErrors(p);
 });
 
+test("Legado: reparto por rama, puntos y objetivo, y se recuerda", async p => {
+  const read = () => p.eval(`({ open: !document.getElementById("tpLegacy").hidden, pts: parseInt(document.querySelector("#lgPts").lastChild.previousSibling.textContent), max: [...document.querySelectorAll("#lgTrees .st-max")].map(b => b.dataset.lg), next: document.getElementById("lgNext").textContent })`);
+  await p.goto("talentos.html?clase=druida&rama=feral&nivel=45#legado");
+  let r = await read();
+  assert.ok(r.open, "el ancla abre la pestaña");
+  assert.equal(r.pts, 7, "un primer personaje a 45 lleva 7 puntos");
+  assert.deepEqual(r.max, ["rested"]);
+  assert.match(r.next, /Talentoso \(3\/5\)/);
+  assert.equal(await p.eval(`document.querySelector("#lgBody .is-now").cells[0].textContent`), "45");
+  assert.ok(await p.eval(`[...document.querySelectorAll("#lgBody table")].every(t => t.offsetWidth > 1000)`), "las tablas ocupan el ancho");
+  /* De 5 a 6 puntos cambia el reparto y hay que reiniciar. */
+  await p.eval(`document.getElementById("lgLess").click(); document.getElementById("lgLess").click()`);
+  r = await read();
+  assert.deepEqual([r.pts, r.max], [5, ["gourmand"]]);
+  assert.match(r.next, /reinicia y pon Bien descansado 5\/5 y Talentoso 1\/5/);
+  await p.eval(`document.querySelectorAll('#lgBody [data-pts="16"]')[0].click()`);
+  assert.deepEqual((await read()).max, ["rested", "talented", "gourmand"]);
+  /* Los puntos son de la cuenta; el reparto, de la rama. */
+  await p.eval(`document.querySelector('#cbClass [data-cls="paladin"]').click(); WF.core.setSpec("ret")`);
+  r = await read();
+  assert.deepEqual([r.pts, r.max], [16, ["rested", "talented", "thrill"]]);
+  /* Un Guerrero no gasta componentes de vendedor. */
+  await p.eval(`document.querySelector('#lgGoals [data-goal="mazmorras"]').click()`);
+  assert.ok((await read()).max.includes("reagent"));
+  await p.eval(`document.querySelector('#cbClass [data-cls="guerrero"]').click()`);
+  assert.ok(!(await read()).max.includes("reagent"));
+  await p.goto("talentos.html?clase=guerrero&nivel=20#legado:honor");
+  assert.equal(await p.eval(`[document.activeElement.dataset.lg, document.querySelector('#lgGoals [aria-checked="true"]').dataset.goal].join()`), "honor,mazmorras");
+  assert.equal(await p.eval(`document.getElementById("lgTip").hidden`), false);
+  await p.eval(`document.getElementById("lgAuto").click()`);
+  assert.equal((await read()).pts, 2);
+  noErrors(p);
+});
+
+test("Legado en el Plan: cada reto a su nivel y las casillas guardadas no se mueven", async p => {
+  await p.goto("index.html?clase=mago&rama=fuego&nivel=25");
+  const steps = () => p.eval(`[...document.querySelectorAll("#steps input")].map(i => [+i.dataset.i, document.getElementById(i.id + "-t").textContent]).filter(x => /Reto de Legado/.test(x[1]))`);
+  let s = await steps();
+  assert.equal(s.length, 1);
+  assert.match(s[0][1], /25 con tu primer Mago\. Pon el punto 3 en Emoción de la aventura \(3\/5\)/);
+  assert.equal(s[0][0], await p.eval(`document.querySelectorAll("#steps input").length - 1`), "va el último de la numeración");
+  await p.eval(`WF.core.setLevel(43)`);
+  assert.match((await steps())[0][1], /Reinicia el Legado .* Bien descansado 5\/5 y Talentoso 1\/5/);
+  await p.eval(`WF.core.setLevel(26)`);
+  assert.equal((await steps()).length, 0);
+  assert.match(await p.eval(`document.getElementById("legacy").textContent`), /Emoción de la aventura.*Punto 3 de 16/);
+  noErrors(p);
+});
+
 test("Barra de personaje en una fila en el peor caso", async p => {
   await p.goto("index.html?clase=druida&rama=feraltanque&faccion=horda&raza=sky_h&nivel=60");
   assert.equal(await p.eval(`new Set([...document.querySelectorAll(".charbar-in > *")].map(e => Math.round(e.getBoundingClientRect().top))).size`), 1);
@@ -143,7 +192,7 @@ test("Buscador: todo tipo de resultado, sin tildes y en inglés", async p => {
   await p.goto("index.html" + MAGO);
   await openSearch(p);
   for (const [q, kind, name] of [["bola de fuego", "Habilidad", "Bola de Fuego"], ["fireball", "Habilidad", "Bola de Fuego"], ["sima ignea", "Mazmorra", "Sima Ígnea"], ["alquimia", "Profesión", "Alquimia"],
-    ["tuercespina", "Zona", "Vega de Tuercespina"], ["cima hyjal", "Banda", "Cima Hyjal"], ["paladin", "Clase", "Paladín"], ["paladin reprension", "Rama", "Paladín Reprensión"], ["varita magica superior", "Equipo", ""], ["talentos", "Página", "Talentos"], ["nivel 12", "Nivel", "Ponerme a nivel 12"]]) {
+    ["tuercespina", "Zona", "Vega de Tuercespina"], ["cima hyjal", "Banda", "Cima Hyjal"], ["paladin", "Clase", "Paladín"], ["paladin reprension", "Rama", "Paladín Reprensión"], ["varita magica superior", "Equipo", ""], ["talentos", "Página", "Talentos"], ["well rested", "Legado", "Bien descansado"], ["legado", "Página", "Talentos de Legado"], ["nivel 12", "Nivel", "Ponerme a nivel 12"]]) {
     await type(p, q);
     const r = await results(p);
     assert.ok(r.some(x => x[0] === kind && (!name || x[1] === name)), q + " → " + J(r.slice(0, 4)));
@@ -452,6 +501,7 @@ test("Enlaces a Wowhead: cada cosa del juego lleva a su página", async p => {
   await check("equipo.html?clase=cazador&nivel=60", ["search?q=Beaststalker"]);
   await check("habilidades.html?clase=brujo&nivel=1", ["es/search?q=Descarga%20de%20las%20Sombras"]);
   await check("talentos.html?clase=cazador&rama=bm", ["es/search?q=Aspectos%20letales"]);
+  await check("talentos.html?clase=druida&rama=feral#legado", ["es/spell=1225474"]);
   await check("mapa.html?clase=guerrero&faccion=alianza&raza=humano&nivel=8#zona:Bosque de Elwynn", ["es/search?q=Bosque%20de%20Elwynn"]);
   await check("mazmorras.html?clase=mago&nivel=20#cuevas", ["es/search?q=Cuevas%20de%20los%20Lamentos", "es/search?q=Guarida%20de%20Onyxia"]);
   await check("mascotas.html?clase=cazador&nivel=60", ["es/npcs/name:Ta'shkal"]);

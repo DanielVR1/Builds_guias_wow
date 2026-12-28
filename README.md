@@ -81,7 +81,7 @@ Servida por HTTP, tras la primera visita funciona sin conexión: las 9 páginas 
 | --- | --- |
 | `index.html` — Plan | Qué hacer a tu nivel: zona, pasos, entrenador, talento y mazmorras |
 | `mapa.html` — Mapa | Zonas según tu nivel y el orden de tu ruta sobre el mapa real |
-| `talentos.html` — Talentos | Calculadora, imagen del árbol, talentos clave, puntos flexibles y rangos entrenables |
+| `talentos.html` — Talentos | Calculadora, imagen del árbol, talentos clave, puntos flexibles, rangos entrenables y talentos de Legado |
 | `habilidades.html` — Habilidades | Qué comprar al instructor en cada nivel, con casillas de «comprada» |
 | `mascotas.html` — Mascotas | Solo Cazador: mascotas, familias y doma de habilidades |
 | `profesiones.html` — Profesiones | Guía 1–300 de cada profesión, qué elegir, acampada, Favor del mercader y Legado |
@@ -126,9 +126,9 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 │   │   ├── core.js           Estado del personaje, cabecera, barra de personaje y consultas comunes
 │   │   ├── ui.js             Buscador, copiar enlace, Tu progreso, ayuda, atajos y avisos
 │   │   └── bocadillo.js      Bocadillo con los detalles de un objeto
-│   ├── pages/                Un archivo por página (plan.js es index.html; entrenador.js va en talentos.html)
+│   ├── pages/                Un archivo por página (plan.js es index.html; entrenador.js y legado.js van en talentos.html)
 │   └── data/
-│       ├── mundo/            world.js (razas, curva de XP, rutas, farmeo, mazmorras, bandas, novedades) y map.js (zonas sobre el mapa)
+│       ├── mundo/            world.js (razas, curva de XP, rutas, farmeo, mazmorras, bandas, novedades), map.js (zonas sobre el mapa) y legado.js (talentos de Legado)
 │       ├── cazador-paladin/  classes.js (ramas, repartos, consejos y equipo), talents.js, spells.js y pets.js (mascotas)
 │       ├── clases/           Las otras siete clases, cada una en un archivo autocontenido
 │       │   └── guerrero.js, picaro.js, sacerdote.js, chaman.js, mago.js, brujo.js, druida.js
@@ -216,13 +216,16 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 | Mazmorras nuevas | Las 9 llevan rango de nivel y ubicación estimados |
 | Rutas de profesiones | ConquestCapped (diciembre de 2026). Las cantidades incluyen un margen. La habilidad a la que cada receta se pone verde y gris sale de Forever Hispano; donde contradice la ruta se muestra un guion |
 | Recetas nuevas de profesiones | Las que aún no tienen fuente conocida se marcan como «Sin confirmar». Los porcentajes de botín son aproximados |
-| Nombres de profesiones | Objetos en su traducción de Wowhead y Forever Hispano. Algunos topónimos menores llevan su traducción habitual; los personajes y las ventajas del Legado van en inglés |
+| Nombres de profesiones | Objetos en su traducción de Wowhead y Forever Hispano. Algunos topónimos menores llevan su traducción habitual; los personajes van en inglés |
+| Talentos de Legado | Árboles, rangos, requisitos y retos de la calculadora de Wowhead en español (28 de diciembre de 2026). «Diplomático» es traducción propia: el cliente español repite ahí «Estudio dedicado». Faltan los huecos que Blizzard aún tiene bloqueados |
+| Reparto de Legado por rama | Los talentos salen de la guía de leveo de Wowhead de cada rama, con su fecha a la vista. Casi ninguna da los 16 puntos: la pestaña dice qué parte completa esta web. Los de mazmorras, profesiones y JcJ son de allthings.how, comparados con Method, y no distinguen por rama; solo cambian si tu clase no gasta componentes |
+| Nivel al que llega cada punto de Legado | 25, 45 y 60 son seguros. Los de profesión son el nivel mínimo del instructor, y los de mazmorras, una estimación por su rango de nivel |
 
 ¿Has visto un dato incorrecto? Corrígelo en su archivo, ejecuta las comprobaciones y deja la fuente en el comentario de cabecera.
 
 ## Créditos y avisos legales
 
 - Iconos y mapas del juego © Blizzard Entertainment, servidos desde Wowhead. World of Warcraft es una marca de Blizzard Entertainment. Este es un proyecto de fans, sin ánimo de lucro y sin relación con Blizzard.
-- Datos de referencia: Wowhead, Icy Veins, ConquestCapped, Forever Hispano, WoW Forever Tools, method.gg, Timesaver, Classic WoW Forever, metabot.gg, zockify.com, guiahunterbm.com, wowtbc.gg, gamer-guides.com y Warcraft Tavern.
+- Datos de referencia: Wowhead, Icy Veins, ConquestCapped, Forever Hispano, WoW Forever Tools, allthings.how, method.gg, Timesaver, Classic WoW Forever, metabot.gg, zockify.com, guiahunterbm.com, wowtbc.gg, gamer-guides.com y Warcraft Tavern.
 - Fichas de respaldo de los objetos: [wow-classic-items](https://github.com/Nakroma/wow-classic-items), de Nakroma (licencia MIT).
 - Tipografías Alegreya (SIL Open Font License) e iconos Lucide (licencia ISC).

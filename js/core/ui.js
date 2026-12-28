@@ -53,11 +53,12 @@
   }
   function anchor(kind, value) { return "#" + kind + ":" + encodeURIComponent(value); }
 
-  /* Las profesiones y las mascotas solo se cargan en su página: el buscador las pide la primera vez que se abre. */
+  /* Las profesiones, las mascotas y el Legado solo se cargan en sus páginas: el buscador los pide la primera vez que se abre. */
   function loadExtra(done) {
     var need = [];
     if (!WF.profs) need.push("js/data/profesiones/professions.js");
     if (!WF.pets) need.push("js/data/cazador-paladin/pets.js");
+    if (!WF.legacy) need.push("js/data/mundo/legado.js");
     var left = need.length;
     if (!left) return;
     need.forEach(function (src) {
@@ -128,6 +129,12 @@
       var p = WF.profs.list[k];
       add("Profesión", p.n, p.en, p.i, "Guía del 1 al 300", "profesiones.html" + q + "#" + k);
     });
+    if (WF.legacy) {
+      add("Página", "Talentos de Legado", "Legacy", null, "Qué subir con tu rama", "talentos.html" + q + "#legado", { lucide: "landmark" });
+      WF.legacy.trees.forEach(function (tr) {
+        tr.talents.forEach(function (t) { add("Legado", t.n, t.en, t.i, "Árbol de " + tr.n, "talentos.html" + q + anchor("legado", t.id)); });
+      });
+    }
     if (WF.pets) {
       var hunter = s.cls === "cazador", go = hunter ? q : "?clase=cazador";
       WF.pets.families.forEach(function (f) {
@@ -266,6 +273,7 @@
       return isObj(v) && ["pend", "todos"].indexOf(v.range) !== -1 && Object.keys(v).every(function (k) { return k === "range" || typeof v[k] === "boolean"; });
     }
     if (key === "wf:ui") return isObj(v) && Object.keys(v).every(function (k) { return typeof v[k] === "boolean"; });
+    if (key === "wf:legado") return isObj(v) && (v.pts === undefined || (isInt(v.pts) && v.pts >= 0 && v.pts <= 16)) && (v.goal === undefined || /^[a-z]+$/.test(v.goal));
     if (!C.has(WF.classes, p[2] || "")) return false;
     var c = WF.classes[p[2]];
     if (p[1] === "talents") {

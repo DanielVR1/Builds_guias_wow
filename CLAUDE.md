@@ -33,7 +33,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 | `img/` | Iconos de la aplicación e imagen para compartir |
 | `js/core/` | `core.js`, `ui.js` y `bocadillo.js`: lo que comparten todas las páginas |
 | `js/pages/` | Un archivo por página |
-| `js/data/mundo/` | `world.js` y `map.js` |
+| `js/data/mundo/` | `world.js`, `map.js` y `legado.js` |
 | `js/data/cazador-paladin/` | `classes.js`, `talents.js`, `spells.js` y `pets.js` |
 | `js/data/clases/` | Las otras siete clases |
 | `js/data/profesiones/` | `professions.js` y `prof-rutas.js` |
@@ -63,7 +63,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 <div id="ready" hidden></div>
 ```
 
-`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables»), `mascotas.html` carga `js/data/cazador-paladin/pets.js`, y `profesiones.html`, `js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/core/bocadillo.js` justo después de `ui.js`.
+`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables») y `js/pages/legado.js` (pestaña «Legado»). `js/data/mundo/legado.js` va en `index.html`, `talentos.html` y `profesiones.html`, antes de `core.js`; en las demás lo pide el buscador al abrirse. También, `mascotas.html` carga `js/data/cazador-paladin/pets.js`, y `profesiones.html`, `js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/core/bocadillo.js` justo después de `ui.js`.
 
 **Todo archivo nuevo de la web va también en `FILES` de `sw.js`**, o no funcionará sin conexión. Lo comprueba `pruebas-funciones.mjs`.
 
@@ -100,6 +100,7 @@ Cualquier cambio en la barra de personaje (clase, rama, facción, raza o nivel) 
 | `talentFor(lvl)`, `rankAt(row, lvl)` | Fila del reparto que toca a ese nivel y el rango alcanzado |
 | `segmentFor(lvl)`, `segments()`, `hubOf()` | Tramos de ruta según facción y raza. Desde el nivel 30 las rutas son compartidas (`WF.routes.shared`) |
 | `gearFor()`, `bracket()`, `inRange()` | Equipo y tramos de nivel |
+| `legacy` | Talentos de Legado: `points()` (los apuntados o los de tu nivel), `goal()`, `build(objetivo, puntos)`, `point(reparto, n)`, `ranks()`, `resets()`, `summary()`, `talent(id)` y `text(talento, rango)`. Solo donde esté cargado `WF.legacy` |
 | `dungeonVisible(d)` | Si la mazmorra corresponde a tu facción |
 | `icon(nombre, clase, alt)` | `<img>` de un icono del juego (Wowhead), con carga diferida |
 | `store.get(clave, defecto)`, `store.set(clave, valor)` | `localStorage` con JSON y protegido ante errores |
@@ -132,6 +133,7 @@ Claves de `localStorage`:
 | `wf:steps:<clase>:<rama>:<facción>:<raza>:<nivel>` | Pasos marcados en el Plan |
 | `wf:done:<clase>` | Niveles dados por terminados en el Plan |
 | `wf:prof:<clase>` | `{ sel, have: { alquimia: 120, … } }`: profesión abierta y habilidad apuntada en cada una |
+| `wf:legado` | `{ pts, goal }`: puntos de Legado apuntados y objetivo. Es de toda la cuenta, por eso no lleva clase. Sin `pts`, se calculan con el nivel |
 | `wf:ui` | `{ keys }`: atajos de una sola tecla activados o no |
 
 Si cambias el formato de una clave, ten en cuenta los datos que los usuarios ya tienen guardados. Si añades una, añádela también a `validEntry()` en `ui.js`: al restaurar una copia se descarta lo que esa función no conoce.
@@ -233,11 +235,19 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 - **Objetos en los textos:** `@{Cured Thick Hide}` o `@{Cured Thick Hide|texto visible}`. La función `rich()` de la página los cambia por icono y nombre en español. Cada uno tiene que existir en `WF.profItems`: `"English name": ["Nombre español", "icono", "u" | "r" | "e"]` (sin calidad si es común). Un texto con `@{…}` se pinta con `rich()`, nunca con `esc()`.
 - `WF.profs.list.<clave>`: ficha (`n`, `en`, `i`, `type`, `summary`, `who`, `pair`, `end`, `changes`, `camp`, `tips`) y, si procede, `how`, `route` (zonas de recolección: `[de, a, Horda, Alianza, ambas, qué se recoge]`), `buy`, `fresh`, `specs` y `tables`.
 - `WF.profs.classes.<clase>`: `{ level, why, end, endWhy, alt }`. `end` y `endWhy` pueden ir por rama.
-- También: `ranks`, `tier`, `pairs`, `camp`, `legacy`, `favor`, `counts` (`[recetas nuevas, por Favor, sin fuente]`) y `faq`.
+- `legacy.perks`: `[id de WF.legacy, cuándo compensa]`. El nombre y el efecto salen de `legado.js`.
+- También: `ranks`, `tier`, `pairs`, `camp`, `favor`, `counts` (`[recetas nuevas, por Favor, sin fuente]`) y `faq`.
 - `WF.profRoutes.<clave>`:
   - `steps`: `[desde, hasta, veces, "Receta", [[cantidad, "Material"], …], "nota", [verde, gris] | null]`, seguidos del 1 al 300.
   - `shop`: `["Material", cantidad, "v" | "s"]` (vendedor o subasta). Tiene que ser la suma exacta de los materiales de `steps` que no fabricas tú; lo comprueba el validador.
   - `trainers`: `["Rangos", [["Nombre", "a" | "h" | "b", "Lugar", "x, y"], …]]`.
+
+### Talentos de Legado (`js/data/mundo/legado.js`)
+
+- **Los puntos no van por nivel**: se ganan con retos de cuenta y cada personaje gasta 16 como máximo (`cap`). `route` dice en qué nivel puede llegar cada punto a un primer personaje, uno por fila, y de ahí salen «Qué subir en cada nivel» y los pasos del Plan. Con `exact`, el nivel es el del propio reto.
+- `trees`: tres árboles con `{ id, n, en, sp, i, r, c, max, pts, req, v, w, d }`. `sp` es el hechizo de Wowhead, `pts` los puntos que pide en su árbol y `{v}` en `d` se cambia por el valor del rango.
+- `specs.<clase>.<rama>`: `few` (reparto de 5 puntos), `many` (de 16), `own` (cuántos puntos de `many` salen de la guía), `d` (fecha de la guía), `why` y `alt`. Una rama nueva necesita su entrada; el validador simula cada reparto punto a punto.
+- `goals`: repartos de profesiones, mazmorras y JcJ, comunes a todas las ramas. `noReagent` es la variante de las clases que no están en `reagents`.
 
 ### Mundo (`js/data/mundo/world.js`)
 
@@ -307,6 +317,8 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Los atajos de una tecla se pueden desactivar | WCAG 2.1.4: estorban a quien usa dictado por voz |
 | Combate feral separado en DPS y tanque | Lo pidió el usuario |
 | Las flechas y el tabulador de todos los `[role="radiogroup"]` los lleva `core.js`, con un solo escucha en el documento | Antes solo funcionaban en la barra. Un grupo nuevo solo necesita `role="radiogroup"`, un `aria-label` único y botones `role="radio"` con `aria-checked` |
+| El Legado es una pestaña de Talentos y no una página | En el menú no cabe otra. Lo pidió el usuario: qué subir en cada nivel según clase y rama |
+| El paso de Legado del Plan va el último de la lista | Las casillas marcadas se guardan por su número: en otro sitio, movería las ya guardadas |
 | Lucide se carga con `integrity` | Si cambias su versión, recalcula la huella o no cargará ningún icono de interfaz |
 
 ## Textos y tono
@@ -324,7 +336,7 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 1. Copia un archivo de `js/data/clases/` y cambia la clave en `WF.classes`, `WF.talentTrees` y `WF.trainer`.
 2. Añade su `<script>` a las 9 páginas, antes de `core.js`, y el archivo a `FILES` en `sw.js`.
 3. Añade la clave a `CLASS_ORDER` en `core.js` y su acento en `styles.css` (`body[data-class="…"]`).
-4. Añade su recomendación en `WF.profs.classes` y su fila en `WEARS` (`validar-datos.js`): qué armadura y qué armas puede llevar.
+4. Añade su recomendación en `WF.profs.classes`, sus ramas en `WF.legacy.specs` y su fila en `WEARS` (`validar-datos.js`): qué armadura y qué armas puede llevar.
 5. Ejecuta `tools/comprobar.mjs`. Mide la barra de personaje: con otra clase hay un icono más.
 
 **Tras un parche:** pasa `node tools/datos/contrastar-wowhead.mjs` (nombres y calidades de los objetos frente a Wowhead; solo informa), añade lo que cambie a `WF.news` y revisa los textos de los talentos afectados.
@@ -361,6 +373,7 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Repartos | Wowhead e Icy Veins (la de cada rama, en su `source`); comparados con ConquestCapped, Forever Hispano y WoW Forever Tools. Druida tanque: Wowhead, comparado con Method, Timesaver y Classic WoW Forever |
 | Posición de los talentos | calculadora de Wowhead |
 | Profesiones | ConquestCapped (rutas, instructores, recetas), Wowhead (parejas, encargos), Icy Veins (acampada), Forever Hispano (nombres y colores) |
+| Talentos de Legado | Wowhead (calculadora, guía general y guía de leveo de cada rama); profesiones, mazmorras y JcJ, allthings.how comparado con Method; total de retos, Blizzard |
 | Razas y clases | Warcraft Tavern |
 | Cambios de clase | notas de Blizzard de septiembre a diciembre de 2026 (foro oficial), hasta el 18 de diciembre |
 | Iconos y mapas | Wowhead |

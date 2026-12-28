@@ -198,8 +198,12 @@
     if (!btn) { tip.hidden = true; tipFor = null; return; }
     tipFor = btn.dataset.id;
     tip.innerHTML = talentInfo(tipFor);
+    placeTip(tip, $("talCalc"), btn);
+  }
+  /* Coloca un bocadillo junto a un talento, a la derecha o, si no cabe, a la izquierda. Lo usa también legado.js. */
+  function placeTip(tip, box, btn) {
     tip.hidden = false;
-    var host = $("talCalc").getBoundingClientRect(), r = btn.getBoundingClientRect();
+    var host = box.getBoundingClientRect(), r = btn.getBoundingClientRect();
     var right = r.right - host.left + 16;
     var side = right + tip.offsetWidth <= host.width ? "right" : "left";
     var left = side === "right" ? right : r.left - host.left - tip.offsetWidth - 16;
@@ -485,6 +489,7 @@
       if (on && focus) b.focus();
       $(b.dataset.panel).hidden = !on;
     });
+    $("talFine").hidden = id === "tpLegacy";      // habla de los talentos de clase
   }
 
   function bind() {
@@ -581,11 +586,14 @@
   }
 
   WF.TalentCalc = {
+    openPanel: openPanel,
+    placeTip: placeTip,
     init: function () {
       bind();
       openPanel(location.hash === "#rangos" ? "tpRanks" : "tpCalc", false);
       C.onRender(update);
       C.onAnchor(function (kind, id) {
+        if (kind === "legado" || id === "legado") { WF.Legacy.open(id); return; }
         if (kind !== "talento") return;
         openPanel("tpCalc", false);
         var b = C.byData("#trees [data-id]", "id", id);
