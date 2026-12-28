@@ -117,6 +117,7 @@
     if (/^#puntos/.test(location.hash)) try { history.replaceState(null, "", location.search); } catch (e) { /* file:// */ }
   }
   C.shareHash = function () {
+    if (legacyOpen()) return "";      // se copia #legado, que ya está en la dirección
     var ids = data.mode === "libre" ? Object.keys(data.pts).filter(rank) : [];
     return ids.length ? "#puntos:" + ids.map(function (id) { return id + "." + rank(id); }).join("-") : "";
   };
@@ -489,7 +490,40 @@
       if (on && focus) b.focus();
       $(b.dataset.panel).hidden = !on;
     });
-    $("talFine").hidden = id === "tpLegacy";      // habla de los talentos de clase
+  }
+
+  /* Talentos de clase o de Legado. El ancla #legado se queda en la dirección para recargar o compartir la misma vista. */
+  function legacyOpen() { return !$("viewLegacy").hidden; }
+  function openView(id, focus) {
+    var legacy = id === "viewLegacy", hash = location.hash;
+    document.querySelectorAll("#talSwitch [data-view]").forEach(function (b) {
+      var on = b.dataset.view === id;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+      $(b.dataset.view).hidden = !on;
+    });
+    document.querySelector(".talents").classList.toggle("is-legacy", legacy);
+    $("talWhat").textContent = legacy ? "Legado" : "Talentos";
+    markMenu();
+    if (legacy ? !/^#legado/.test(hash) : /^#(legado|clase)/.test(hash)) {
+      try { history.replaceState(null, "", location.search + (legacy ? "#legado" : "") || location.pathname); } catch (e) { /* file:// */ }
+    }
+  }
+  function markMenu() {
+    document.querySelectorAll("#nav-talentos [data-hash]").forEach(function (a) {
+      if ((a.dataset.hash === "#legado") === legacyOpen()) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  /* Flechas en una fila de pestañas. */
+  function tabKeys(list, sel, open) {
+    list.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var tabs = Array.prototype.slice.call(list.querySelectorAll(sel)), i = tabs.indexOf(document.activeElement);
+      if (i === -1) return;
+      e.preventDefault();
+      open(tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length]);
+    });
   }
 
   function bind() {
@@ -561,14 +595,12 @@
       var b = e.target.closest("[data-panel]");
       if (b) openPanel(b.dataset.panel, true);
     });
-    $("talSubtabs").addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      var tabs = Array.prototype.slice.call(this.querySelectorAll("[data-panel]"));
-      var i = tabs.indexOf(document.activeElement);
-      if (i === -1) return;
-      e.preventDefault();
-      openPanel(tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length].dataset.panel, true);
+    tabKeys($("talSubtabs"), "[data-panel]", function (b) { openPanel(b.dataset.panel, true); });
+    $("talSwitch").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-view]");
+      if (b) openView(b.dataset.view, true);
     });
+    tabKeys($("talSwitch"), "[data-view]", function (b) { openView(b.dataset.view, true); });
   }
 
   function update() {
@@ -583,18 +615,23 @@
       refreshPoints();
     }
     render();
+    $("swClassN").innerHTML = '<span class="sr">Puntos a tu nivel: </span>' + Math.max(0, st().level - 9) + "<small>/51</small>";
+    markMenu();
   }
 
   WF.TalentCalc = {
-    openPanel: openPanel,
+    openView: openView,
     placeTip: placeTip,
     init: function () {
       bind();
       openPanel(location.hash === "#rangos" ? "tpRanks" : "tpCalc", false);
+      openView(/^#legado/.test(location.hash) ? "viewLegacy" : "viewClass", false);
       C.onRender(update);
       C.onAnchor(function (kind, id) {
         if (kind === "legado" || id === "legado") { WF.Legacy.open(id); return; }
+        if (id === "clase") { openView("viewClass", false); return; }
         if (kind !== "talento") return;
+        openView("viewClass", false);
         openPanel("tpCalc", false);
         var b = C.byData("#trees [data-id]", "id", id);
         if (b) { C.spot(b); b.focus({ preventScroll: true }); }

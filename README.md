@@ -218,7 +218,7 @@ WoW: Forever cambia con frecuencia y no todo está publicado. Esto es lo que se 
 | Recetas nuevas de profesiones | Las que aún no tienen fuente conocida se marcan como «Sin confirmar». Los porcentajes de botín son aproximados |
 | Nombres de profesiones | Objetos en su traducción de Wowhead y Forever Hispano. Algunos topónimos menores llevan su traducción habitual; los personajes van en inglés |
 | Talentos de Legado | Árboles, rangos, requisitos y retos de la calculadora de Wowhead en español (28 de diciembre de 2026). «Diplomático» es traducción propia: el cliente español repite ahí «Estudio dedicado». Faltan los huecos que Blizzard aún tiene bloqueados |
-| Reparto de Legado por rama | Los talentos salen de la guía de leveo de Wowhead de cada rama, con su fecha a la vista. Casi ninguna da los 16 puntos: la pestaña dice qué parte completa esta web. Los de mazmorras, profesiones y JcJ son de allthings.how, comparados con Method, y no distinguen por rama; solo cambian si tu clase no gasta componentes |
+| Reparto de Legado por rama | Los talentos salen de la guía de leveo de Wowhead de cada rama, con su fecha a la vista. Casi ninguna da los 16 puntos: la página dice qué parte completa esta web. Los de mazmorras, profesiones y JcJ son de allthings.how, comparados con Method, y no distinguen por rama; solo cambian si tu clase no gasta componentes |
 | Nivel al que llega cada punto de Legado | 25, 45 y 60 son seguros. Los de profesión son el nivel mínimo del instructor, y los de mazmorras, una estimación por su rango de nivel |
 
 ¿Has visto un dato incorrecto? Corrígelo en su archivo, ejecuta las comprobaciones y deja la fuente en el comentario de cabecera.

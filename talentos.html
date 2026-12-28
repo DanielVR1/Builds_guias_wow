@@ -28,15 +28,28 @@
   <main id="main" class="page">
     <section class="talents" aria-labelledby="tal-title">
       <div class="sec-head">
-        <h1 id="tal-title" class="page-title">Talentos de <span id="talSpecName"></span></h1>
+        <h1 id="tal-title" class="page-title"><b id="talWhat">Talentos</b> de <span id="talSpecName"></span></h1>
         <div class="seg tal-roles" id="talRoles" role="radiogroup" aria-label="Papel en esta rama" hidden></div>
       </div>
-      <div class="subtabs" id="talSubtabs" role="tablist" aria-label="Apartados de talentos">
+      <div class="tal-switch" id="talSwitch" role="tablist" aria-label="Tipo de talentos">
+        <button type="button" role="tab" id="swClass" data-view="viewClass" aria-controls="viewClass">
+          <i data-lucide="network" aria-hidden="true"></i>
+          <span class="sw-text"><b>Talentos de clase</b><small>Tus tres ramas. Un punto por nivel, desde el 10.</small></span>
+          <span class="sw-n" id="swClassN"></span>
+        </button>
+        <button type="button" role="tab" id="swLegacy" class="sw-legacy" data-view="viewLegacy" aria-controls="viewLegacy">
+          <i data-lucide="landmark" aria-hidden="true"></i>
+          <span class="sw-text"><b>Talentos de Legado</b><small>Aparte de los de clase. Los puntos se ganan con retos.</small></span>
+          <span class="sw-n" id="swLegacyN"></span>
+        </button>
+      </div>
+
+      <div id="viewClass" role="tabpanel" aria-labelledby="swClass">
+      <div class="subtabs" id="talSubtabs" role="tablist" aria-label="Apartados de los talentos de clase">
         <button type="button" role="tab" data-panel="tpCalc" aria-controls="tpCalc">Calculadora</button>
         <button type="button" role="tab" data-panel="tpKey" aria-controls="tpKey">Talentos clave</button>
         <button type="button" role="tab" data-panel="tpFlex" aria-controls="tpFlex">Puntos flexibles</button>
         <button type="button" role="tab" data-panel="tpRanks" aria-controls="tpRanks">Rangos entrenables</button>
-        <button type="button" role="tab" data-panel="tpLegacy" aria-controls="tpLegacy">Legado</button>
       </div>
 
       <div id="tpCalc" role="tabpanel" aria-label="Calculadora">
@@ -83,7 +96,11 @@
         <ul class="rank-legend" id="rankLegend"></ul>
         <div class="rank-list" id="rankList"></div>
       </div>
-      <div id="tpLegacy" role="tabpanel" aria-label="Legado" hidden>
+      <p class="fine"><span id="talSource"></span> Los talentos nuevos o cambiados respecto a Classic llevan su marca. Un punto por nivel desde el 10; cada fila pide 5 puntos más en su árbol. Iconos del juego vía Wowhead.</p>
+      </div>
+
+      <div id="viewLegacy" role="tabpanel" aria-labelledby="swLegacy" hidden>
+        <ol class="lg-how" id="lgHow"></ol>
         <div class="tal-intro" id="lgIntro"></div>
         <div class="seg tal-modes" id="lgGoals" role="radiogroup" aria-label="Objetivo del Legado"></div>
         <div class="tal-calc" id="lgCalc">
@@ -102,7 +119,6 @@
         </div>
         <div id="lgBody"></div>
       </div>
-      <p class="fine" id="talFine"><span id="talSource"></span> Los talentos nuevos o cambiados respecto a Classic llevan su marca. Un punto por nivel desde el 10; cada fila pide 5 puntos más en su árbol. Iconos del juego vía Wowhead.</p>
     </section>
   </main>
 

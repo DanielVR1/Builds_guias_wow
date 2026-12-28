@@ -27,7 +27,10 @@
   var PAGES = [
     { id: "plan", href: "index.html", name: "Plan", ico: "list-checks" },
     { id: "mapa", href: "mapa.html", name: "Mapa", ico: "map" },
-    { id: "talentos", href: "talentos.html", name: "Talentos", ico: "network" },
+    { id: "talentos", href: "talentos.html", name: "Talentos", ico: "network", sub: [      // desplegable del menú
+      { hash: "#clase", name: "Talentos de clase", d: "Tus tres ramas, un punto por nivel", ico: "network" },
+      { hash: "#legado", name: "Talentos de Legado", d: "Puntos de cuenta, se ganan con retos", ico: "landmark" }
+    ] },
     { id: "habilidades", href: "habilidades.html", name: "Habilidades", ico: "book-open" },
     { id: "mascotas", href: "mascotas.html", name: "Mascotas", ico: "paw-print", only: "cazador" },
     { id: "profesiones", href: "profesiones.html", name: "Profesiones", ico: "hammer" },
@@ -144,7 +147,7 @@
     store.set("wf:char:" + state.cls, { spec: state.spec, faction: state.faction, race: state.race, level: state.level });
     try { history.replaceState(null, "", query() + location.hash); } catch (e) { /* file:// */ }
     document.querySelectorAll("[data-page-link]").forEach(function (a) {
-      a.href = a.dataset.pageLink + query();
+      a.href = a.dataset.pageLink + query() + (a.dataset.hash || "");
     });
   }
 
@@ -325,7 +328,12 @@
           '<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L28 16 L16 30 L4 16Z"/><path d="M16 8 L22 16 L16 24 L10 16Z" class="inner"/></svg>' +
           '<span class="brand-name">Bitácora de Leveo</span><span class="brand-sub">WoW: Forever</span></a>' +
         '<nav class="topnav" aria-label="Páginas">' + PAGES.map(function (p) {
-          return '<a data-page-link="' + p.href + '" href="' + p.href + '"' + (p.only ? ' data-only="' + p.only + '"' : "") + (p.id === page ? ' aria-current="page"' : "") + '><i data-lucide="' + p.ico + '" aria-hidden="true"></i><span>' + p.name + "</span></a>";
+          var a = '<a data-page-link="' + p.href + '" href="' + p.href + '"' + (p.only ? ' data-only="' + p.only + '"' : "") + (p.id === page ? ' aria-current="page"' : "") + '><i data-lucide="' + p.ico + '" aria-hidden="true"></i><span>' + p.name + "</span></a>";
+          return !p.sub ? a : '<div class="nav-drop">' + a +
+            '<button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-' + p.id + '" aria-label="Apartados de ' + p.name + '"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>' +
+            '<ul class="nav-menu" id="nav-' + p.id + '">' + p.sub.map(function (s) {
+              return '<li><a data-page-link="' + p.href + '" data-hash="' + s.hash + '" href="' + p.href + s.hash + '"><i data-lucide="' + s.ico + '" aria-hidden="true"></i><span><b>' + s.name + "</b><small>" + s.d + "</small></span></a></li>";
+            }).join("") + "</ul></div>";
         }).join("") + "</nav>" +
       "</div></header>" +
       '<div class="charbar"><div class="charbar-in">' +
@@ -400,6 +408,24 @@
     document.title = (document.body.dataset.title || "Bitácora de Leveo") + ": " + c.name + " " + spec().name + ", nivel " + state.level;
   }
 
+  /* Desplegable del menú: con el ratón se abre al pasar (CSS); con teclado, con su botón. Escape y salir lo cierran. */
+  function bindDrop(box) {
+    var btn = box.querySelector(".nav-more");
+    function open(on) { box.classList.toggle("is-open", on); btn.setAttribute("aria-expanded", String(on)); }
+    btn.addEventListener("click", function () { open(btn.getAttribute("aria-expanded") !== "true"); });
+    box.querySelector(".nav-menu").addEventListener("click", function (e) {
+      if (e.target.closest("a")) { open(false); box.classList.add("is-shut"); }
+    });
+    box.addEventListener("mouseleave", function () { box.classList.remove("is-shut"); open(false); });
+    box.addEventListener("focusout", function (e) { if (!box.contains(e.relatedTarget)) open(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (box.querySelector(".nav-menu").contains(document.activeElement)) btn.focus();
+      if (box.matches(":hover")) box.classList.add("is-shut");
+      open(false);
+    });
+  }
+
   function bindShell() {
     $("cbClass").addEventListener("click", function (e) {
       var b = e.target.closest("[data-cls]");
@@ -424,6 +450,7 @@
       render(false);
     });
     bindRaceList();
+    document.querySelectorAll(".nav-drop").forEach(bindDrop);
     $("cbPrev").addEventListener("click", function () { setLevel(state.level - 1); });
     $("cbNext").addEventListener("click", function () { setLevel(state.level + 1); });
     $("cbLevel").addEventListener("input", function (e) { setLevel(parseInt(e.target.value, 10)); });

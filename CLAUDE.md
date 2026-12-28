@@ -63,7 +63,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 <div id="ready" hidden></div>
 ```
 
-`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables») y `js/pages/legado.js` (pestaña «Legado»). `js/data/mundo/legado.js` va en `index.html`, `talentos.html` y `profesiones.html`, antes de `core.js`; en las demás lo pide el buscador al abrirse. También, `mascotas.html` carga `js/data/cazador-paladin/pets.js`, y `profesiones.html`, `js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/core/bocadillo.js` justo después de `ui.js`.
+`talentos.html` carga además `js/pages/entrenador.js` (pestaña «Rangos entrenables») y `js/pages/legado.js` (vista «Talentos de Legado»). `js/data/mundo/legado.js` va en `index.html`, `talentos.html` y `profesiones.html`, antes de `core.js`; en las demás lo pide el buscador al abrirse. También, `mascotas.html` carga `js/data/cazador-paladin/pets.js`, y `profesiones.html`, `js/data/profesiones/professions.js` y `js/data/profesiones/prof-rutas.js`. Los datos que usa una sola página se cargan solo en ella. `equipo.html`, `mazmorras.html` y `profesiones.html` cargan `js/data/objetos.js` y `js/core/bocadillo.js` justo después de `ui.js`.
 
 **Todo archivo nuevo de la web va también en `FILES` de `sw.js`**, o no funcionará sin conexión. Lo comprueba `pruebas-funciones.mjs`.
 
@@ -245,6 +245,7 @@ Cada fila de `talents` es `[desde, hasta, nombre, "rangoFinal/máximo", árbol]`
 ### Talentos de Legado (`js/data/mundo/legado.js`)
 
 - **Los puntos no van por nivel**: se ganan con retos de cuenta y cada personaje gasta 16 como máximo (`cap`). `route` dice en qué nivel puede llegar cada punto a un primer personaje, uno por fila, y de ahí salen «Qué subir en cada nivel» y los pasos del Plan. Con `exact`, el nivel es el del propio reto.
+- `how` son los tres pasos que explican el sistema al abrir la vista.
 - `trees`: tres árboles con `{ id, n, en, sp, i, r, c, max, pts, req, v, w, d }`. `sp` es el hechizo de Wowhead, `pts` los puntos que pide en su árbol y `{v}` en `d` se cambia por el valor del rango.
 - `specs.<clase>.<rama>`: `few` (reparto de 5 puntos), `many` (de 16), `own` (cuántos puntos de `many` salen de la guía), `d` (fecha de la guía), `why` y `alt`. Una rama nueva necesita su entrada; el validador simula cada reparto punto a punto.
 - `goals`: repartos de profesiones, mazmorras y JcJ, comunes a todas las ramas. `noReagent` es la variante de las clases que no están en `reagents`.
@@ -306,7 +307,7 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Habilidades enseña de entrada solo las mejores para la rama, con un botón para verlas todas | Lo pidió el usuario |
 | En Habilidades, los rangos de un talento salen desde el nivel en que el reparto lo coge | Antes no se pueden comprar |
 | Profesiones muestra solo la habilidad de verde y gris de cada receta | La de naranja y amarillo de la fuente es de la beta y contradice las rutas actuales |
-| El menú tiene el margen justo y la marca no se parte (`white-space: nowrap`) | Con el Cazador hay 9 pestañas y a 1366 px quedan unos 40 px libres |
+| El menú tiene el margen justo y la marca no se parte (`white-space: nowrap`) | Con el Cazador hay 9 pestañas y a 1366 px quedan unos 20 px libres |
 | Sin pie de página | Lo pidió el usuario. La privacidad y el aviso legal están en «Ayuda» |
 | Buscador, enlace, progreso y ayuda van en la línea de novedades (`.subbar`) | En el menú y en la barra de personaje no cabe nada más |
 | El *service worker* va primero a la red y con `cache: "no-cache"` | Sin eso, la caché del navegador mezclaba páginas nuevas con scripts antiguos al actualizar la web, y la página salía vacía |
@@ -317,7 +318,9 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Los atajos de una tecla se pueden desactivar | WCAG 2.1.4: estorban a quien usa dictado por voz |
 | Combate feral separado en DPS y tanque | Lo pidió el usuario |
 | Las flechas y el tabulador de todos los `[role="radiogroup"]` los lleva `core.js`, con un solo escucha en el documento | Antes solo funcionaban en la barra. Un grupo nuevo solo necesita `role="radiogroup"`, un `aria-label` único y botones `role="radio"` con `aria-checked` |
-| El Legado es una pestaña de Talentos y no una página | En el menú no cabe otra. Lo pidió el usuario: qué subir en cada nivel según clase y rama |
+| El Legado es una vista de Talentos (`#viewLegacy`), con su botón grande (`.tal-switch`), y no una página ni una subpestaña | En el menú no cabe otra página, y como quinta subpestaña no se entendía que es otro sistema |
+| «Talentos» es un desplegable del menú (`sub` en `PAGES`) | Lo pidió el usuario. Se abre al pasar el ratón o con su botón; el enlace principal sigue llevando a la página |
+| La vista de Legado va en dorado (`--brass`) y no en el color de la clase | Los puntos son de la cuenta, y así se distingue de los talentos de clase |
 | El paso de Legado del Plan va el último de la lista | Las casillas marcadas se guardan por su número: en otro sitio, movería las ya guardadas |
 | Lucide se carga con `integrity` | Si cambias su versión, recalcula la huella o no cargará ningún icono de interfaz |
 

@@ -102,7 +102,7 @@ a { color: var(--accent); }
 
 /* ---------- Cabecera y barra de personaje ---------- */
 
-.topbar { border-bottom: 1px solid var(--hair); }
+.topbar { position: relative; z-index: 35; border-bottom: 1px solid var(--hair); }      /* por encima de la barra: el desplegable la tapa */
 .topbar-in {
   max-width: var(--max); margin: 0 auto; padding: 0 var(--gap); min-height: 4.2rem;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -129,6 +129,31 @@ a { color: var(--accent); }
 .topnav a[aria-current="page"] { color: var(--bone); }
 .topnav a[aria-current="page"] svg { opacity: 1; color: var(--accent); }
 .topnav a[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Desplegable del menú (Talentos) */
+.nav-drop { position: relative; display: flex; }
+.nav-drop > a { padding-right: .2rem; }
+.nav-drop > a::after { right: -.9rem; }
+.nav-more { align-self: center; display: grid; place-items: center; width: 1.15rem; height: 1.8rem; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--bone-dim); cursor: pointer; }
+.nav-more svg { width: 9px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .15s; }
+.nav-drop:hover .nav-more, .nav-more:focus-visible { color: var(--accent); }
+.nav-menu {
+  position: absolute; top: calc(100% - .5rem); left: -.6rem; width: 20rem; padding: .4rem; display: grid; gap: .2rem;
+  background: var(--leather-2); border: 1px solid var(--stitch); border-radius: var(--r-md); box-shadow: 0 18px 40px rgba(0, 0, 0, .6);
+  visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .12s, transform .12s, visibility .12s;
+}
+.nav-drop.is-open .nav-menu, .nav-drop:not(.is-shut):hover .nav-menu { visibility: visible; opacity: 1; transform: none; }
+.nav-drop.is-open .nav-more svg, .nav-drop:not(.is-shut):hover .nav-more svg { transform: rotate(180deg); }
+.nav-menu a { display: flex; gap: .8rem; padding: .65rem .7rem; border-radius: 7px; }
+.nav-menu a::after { content: none; }
+.nav-menu a:hover, .nav-menu a:focus-visible { background: var(--leather-3); }
+.nav-menu a svg { flex: none; width: 22px; height: 22px; color: var(--accent); opacity: 1; }
+.nav-menu a[data-hash="#legado"] svg { color: var(--brass); }
+.nav-menu b { display: block; color: var(--bone); font-weight: 600; }
+.nav-menu small { color: var(--bone-dim); font-size: .86rem; font-weight: 400; }
+.nav-menu a[aria-current="true"] { box-shadow: inset 3px 0 0 var(--accent); background: var(--leather-3); }
+.nav-menu a[data-hash="#legado"][aria-current="true"] { box-shadow: inset 3px 0 0 var(--brass); }
+@media (prefers-reduced-motion: reduce) { .nav-menu, .nav-more svg { transition: none; } }
 
 .charbar {
   position: sticky; top: 0; z-index: 30;
@@ -619,7 +644,36 @@ kbd { padding: .05rem .4rem; background: var(--leather-3); border: 1px solid var
 .ri-rank { color: var(--bone-dim); font-size: .82rem; margin-left: .4rem; }
 .rank-items .prio { margin-left: .45rem; }
 
-/* ---------- Legado (pestaña de Talentos) ---------- */
+/* ---------- Talentos de clase o de Legado ---------- */
+
+.page-title b { font-weight: inherit; }
+.tal-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.8rem; }
+.tal-switch button {
+  --tone: var(--class-accent); display: flex; align-items: center; gap: 1rem; padding: .95rem 1.25rem; text-align: left; cursor: pointer;
+  background: transparent; border: 1px solid var(--stitch); border-radius: var(--r-md); color: var(--bone-dim); transition: border-color .15s, background .15s, color .15s;
+}
+.tal-switch .sw-legacy { --tone: var(--brass); }
+.tal-switch svg { flex: none; width: 30px; height: 30px; stroke-width: 1.6; color: var(--tone); }
+.tal-switch button:hover { color: var(--bone); border-color: var(--tone); }
+.sw-text b { display: block; font: 500 1.35rem/1.25 var(--f-serif); }
+.sw-text small { font-size: .92rem; color: var(--bone-dim); }
+.sw-n { margin-left: auto; font: 500 1.8rem/1 var(--f-num); font-variant-numeric: lining-nums; }
+.sw-n small { font-size: 1.05rem; color: var(--bone-dim); }
+.tal-switch button[aria-selected="true"] { color: var(--bone); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, var(--leather-2)); box-shadow: inset 0 3px 0 var(--tone), var(--lift); }
+.tal-switch button[aria-selected="true"] .sw-n { color: var(--tone); }
+
+/* ---------- Legado (vista de Talentos) ---------- */
+
+/* Dorado en vez del color de la clase: el Legado es de la cuenta. */
+.talents { --class-accent: var(--accent); }
+.talents.is-legacy > :not(.tal-switch) { --accent: var(--brass); --accent-ink: #1a140a; }
+.lg-trees .tal.is-hl { outline-color: var(--bone); }
+
+.lg-how { counter-reset: lg; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; margin-bottom: 1.8rem; }
+.lg-how li { counter-increment: lg; position: relative; padding-left: 2.9rem; }
+.lg-how li::before { content: counter(lg); position: absolute; left: 0; top: .1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--brass); border-radius: 50%; color: var(--brass); font: 600 1.1rem/1 var(--f-num); font-variant-numeric: lining-nums; }
+.lg-how b { font: 500 1.15rem/1.3 var(--f-serif); }
+.lg-how p { margin-top: .15rem; color: var(--bone-dim); font-size: .95rem; line-height: 1.45; }
 
 .lg-count { display: inline-flex; align-items: center; gap: .5rem; }
 .lg-count .tal-split { min-width: 5.2rem; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
@@ -1130,7 +1184,7 @@ a.it:not([class*="q-"]) { color: inherit; }
   }
   html { scrollbar-gutter: auto; }
   body { min-width: 0; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .topbar, .charbar, .subbar, .render-error, .skip, .toast, .to-top, .dlg, .obj-tip, .sk-undo, .sk-controls, .sk-all, .subtabs, .ghost, .rail-input { display: none !important; }
+  .topbar, .charbar, .subbar, .render-error, .skip, .toast, .to-top, .dlg, .obj-tip, .sk-undo, .sk-controls, .sk-all, .subtabs, .tal-switch, .ghost, .rail-input { display: none !important; }
   .page { padding: 0; }
   .card, .sk, .items > li, .steps > li, tr { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }

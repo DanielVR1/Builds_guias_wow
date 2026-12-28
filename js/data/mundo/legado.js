@@ -1,6 +1,6 @@
 /*
  * Talentos de Legado de WoW: Forever: árboles, retos que dan puntos y mejor reparto por clase y rama.
- * La lógica está en core.js (C.legacy) y la pestaña «Legado» de Talentos, en js/pages/legado.js.
+ * La lógica está en core.js (C.legacy) y la vista «Talentos de Legado», en js/pages/legado.js.
  * Fuentes, consultadas el 28 de diciembre de 2026:
  *   Árboles, rangos, requisitos y retos: calculadora de Legado de Wowhead en español (cliente 1.60.1.71346).
  *   Reparto de cada rama (specs): apartado «Legacy Points» de su guía de leveo de Wowhead, con su fecha en `d`.
@@ -69,10 +69,14 @@ WF.legacy = {
     ["Aventura", 2, "Explorar todo Azeroth y la cadena de Lord Valthalak, a nivel 60."]
   ],
 
+  /* Qué es el Legado, en tres pasos: abre la vista. */
+  how: [
+    ["Completa retos", "Llegar a 25, 45 y 60 con cada clase, subir profesiones, mazmorras… Cada uno da un punto, solo la primera vez."],
+    ["El punto es de tu cuenta", "Lo tienen todos tus personajes, también los que crees después."],
+    ["Repártelos aquí", "Cada personaje gasta hasta 16 a su manera. Abajo tienes el mejor reparto para tu rama."]
+  ],
+
   rules: [
-    "Los puntos no llegan al subir de nivel, sino con retos que solo cuentan la primera vez.",
-    "Los puntos son de tu cuenta: todos tus personajes tienen los mismos, y cada uno los reparte a su manera.",
-    "Cada personaje puede gastar 16 como máximo.",
     "Se reinician en el instructor de clase. La primera vez cuesta 10 de oro y la segunda, 20.",
     "Al llegar a 15, 25, 40 y 55 puntos, el posadero Wiley, en Trinquete, te da un rifle de juguete, una mascota, un tabardo y una montura."
   ],

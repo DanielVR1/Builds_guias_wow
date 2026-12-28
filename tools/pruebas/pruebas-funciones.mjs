@@ -122,10 +122,10 @@ test("Druida: Combate feral se elige entre DPS y tanque", async p => {
 });
 
 test("Legado: reparto por rama, puntos y objetivo, y se recuerda", async p => {
-  const read = () => p.eval(`({ open: !document.getElementById("tpLegacy").hidden, pts: parseInt(document.querySelector("#lgPts").lastChild.previousSibling.textContent), max: [...document.querySelectorAll("#lgTrees .st-max")].map(b => b.dataset.lg), next: document.getElementById("lgNext").textContent })`);
+  const read = () => p.eval(`({ open: !document.getElementById("viewLegacy").hidden, pts: parseInt(document.querySelector("#lgPts").lastChild.previousSibling.textContent), max: [...document.querySelectorAll("#lgTrees .st-max")].map(b => b.dataset.lg), next: document.getElementById("lgNext").textContent })`);
   await p.goto("talentos.html?clase=druida&rama=feral&nivel=45#legado");
   let r = await read();
-  assert.ok(r.open, "el ancla abre la pestaña");
+  assert.ok(r.open, "el ancla abre la vista");
   assert.equal(r.pts, 7, "un primer personaje a 45 lleva 7 puntos");
   assert.deepEqual(r.max, ["rested"]);
   assert.match(r.next, /Talentoso \(3\/5\)/);
@@ -152,6 +152,38 @@ test("Legado: reparto por rama, puntos y objetivo, y se recuerda", async p => {
   assert.equal(await p.eval(`document.getElementById("lgTip").hidden`), false);
   await p.eval(`document.getElementById("lgAuto").click()`);
   assert.equal((await read()).pts, 2);
+  noErrors(p);
+});
+
+test("Talentos de clase y de Legado: menú desplegable, selector y dirección", async p => {
+  const now = () => p.eval(`[document.getElementById("viewLegacy").hidden ? "clase" : "legado", document.getElementById("viewClass").hidden, location.hash, document.querySelector('#nav-talentos [aria-current]').dataset.hash, document.getElementById("tal-title").textContent]`);
+  const menu = () => p.eval(`getComputedStyle(document.getElementById("nav-talentos")).visibility + document.querySelector(".nav-more").getAttribute("aria-expanded")`);
+  /* Con teclado, desde otra página: abrir, cerrar con Escape y entrar en el Legado. */
+  await p.goto("index.html?clase=cazador&nivel=30");
+  assert.ok(await p.eval(`document.querySelector(".topbar-in").scrollWidth <= document.querySelector(".topbar-in").clientWidth && document.querySelector(".topbar").offsetHeight < 75`), "el menú cabe con el Cazador");
+  await p.eval(`document.querySelector(".nav-more").focus()`);
+  await p.key("Enter", { text: "\r" });
+  await p.until(`getComputedStyle(document.getElementById("nav-talentos")).visibility === "visible"`);
+  await p.key("Escape");
+  await p.until(`getComputedStyle(document.getElementById("nav-talentos")).visibility === "hidden"`);
+  assert.equal(await menu(), "hiddenfalse");
+  await p.goto(await p.eval(`document.querySelector('#nav-talentos [data-hash="#legado"]').getAttribute("href")`));
+  assert.deepEqual(await now(), ["legado", true, "#legado", "#legado", "Legado de Cazador de Bestias"]);
+  /* En la misma página, el menú cambia de vista sin recargar. */
+  await p.eval(`window.__same = 1; document.querySelector('#nav-talentos [data-hash="#clase"]').click()`);
+  await p.until(`document.getElementById("viewLegacy").hidden`);
+  assert.deepEqual((await now()).slice(0, 4), ["clase", false, "", "#clase"]);
+  await p.eval(`document.querySelector('#nav-talentos [data-hash="#legado"]').click()`);
+  await p.until(`!document.getElementById("viewLegacy").hidden`);
+  assert.equal(await p.eval(`window.__same`), 1);
+  /* El selector, con flechas, y el enlace a un talento de clase sale del Legado. */
+  await p.eval(`document.getElementById("swLegacy").focus()`);
+  await p.key("ArrowLeft");
+  assert.deepEqual([(await now())[0], await p.eval(`document.activeElement.id`)], ["clase", "swClass"]);
+  await p.key("ArrowRight");
+  assert.deepEqual((await now()).slice(0, 3), ["legado", true, "#legado"]);
+  await p.eval(`location.hash = "#talento:" + WF.talentTrees.cazador[0].talents[0].id`);
+  await p.until(`document.getElementById("viewLegacy").hidden`);
   noErrors(p);
 });
 

@@ -1,5 +1,5 @@
 /*
- * Pestaña «Legado» de la página «Talentos»: qué subir con cada punto según tu clase, tu rama y tu objetivo,
+ * Vista «Talentos de Legado» de la página «Talentos»: qué subir con cada punto según tu clase, tu rama y tu objetivo,
  * los tres árboles, en qué nivel llega cada punto y cómo conseguir más.
  * Datos en js/data/mundo/legado.js; el reparto lo calcula C.legacy (core.js), que también usa el Plan.
  */
@@ -35,6 +35,7 @@
   function renderBar(goal, pts, build) {
     var next = pts < L.cap ? G.point(G.build(goal, pts + 1), pts + 1) : null, manual = G.saved() !== null;
     var reset = goal === "leveo" && pts === L.small && G.resets();
+    $("swLegacyN").innerHTML = '<span class="sr">Puntos: </span>' + pts + "<small>/" + L.cap + "</small>";
     $("lgPts").innerHTML = '<span class="sr">Puntos de Legado: </span>' + pts + "<small> / " + L.cap + "</small>";
     $("lgLess").disabled = pts === 0;
     $("lgMore").disabled = pts === L.cap;
@@ -127,7 +128,7 @@
     if (alt.length) html += '<h2 class="sub">Según cómo juegues</h2><ul class="flex">' + alt.map(function (a) {
       return "<li><b>" + named(G.talent(a[0]).t) + "</b><span>" + esc(a[1]) + "</span></li>";
     }).join("") + "</ul>";
-    html += '<h2 class="sub">Cómo funciona</h2><ul class="pf-bullets">' + L.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
+    html += '<h2 class="sub">Reiniciar y recompensas</h2><ul class="pf-bullets">' + L.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
       '<h2 class="sub">Los 65 retos</h2>' + table(["Categoría", "Puntos", "Cómo se ganan"], L.challenges.map(function (c) {
         return "<tr><td><b>" + esc(c[0]) + '</b></td><td class="pf-n">' + c[1] + "</td><td>" + esc(c[2]) + "</td></tr>";
       }), "lg-ch") +
@@ -149,13 +150,14 @@
   function setPoints(n) { G.save({ pts: Math.max(0, Math.min(L.cap, n)) }); render(); }
 
   WF.Legacy = {
-    /* Abre la pestaña y, si se pide un talento, lo señala. */
+    /* Abre la vista y, si se pide un talento, lo señala. */
     open: function (id) {
-      WF.TalentCalc.openPanel("tpLegacy", false);
+      WF.TalentCalc.openView("viewLegacy", false);
       var b = C.byData("#lgTrees [data-lg]", "lg", id);
       if (b) { C.spot(b); b.focus({ preventScroll: true }); }
     },
     init: function () {
+      $("lgHow").innerHTML = L.how.map(function (h) { return "<li><b>" + esc(h[0]) + "</b><p>" + esc(h[1]) + "</p></li>"; }).join("");
       C.onRender(render);
       $("lgLess").addEventListener("click", function () { setPoints(G.points() - 1); });
       $("lgMore").addEventListener("click", function () { setPoints(G.points() + 1); });
