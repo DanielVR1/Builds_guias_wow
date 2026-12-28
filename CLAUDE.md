@@ -20,6 +20,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
    ```bash
    node tools/comprobar.mjs     # sintaxis, datos, páginas y funciones, en paralelo: tiene que acabar en «Todo correcto.»
    ```
+   Si has tocado algo de `css/` o `js/`, ejecuta antes `node tools/versiones.mjs`: pone en las páginas la versión de cada archivo (`?v=…`). No la escribas a mano.
    Para una sola parte: `validar-datos.js [clase]`, `repaso-navegador.mjs [clase]` o `pruebas-funciones.mjs [texto del nombre | 1/3]`.
    Si cambias o añades una función, cambia o añade su prueba.
    Para cambios visuales, mira además una captura o el navegador de verdad.
@@ -41,6 +42,7 @@ Guía para asistentes de IA (y personas) que trabajen en **Bitácora de Leveo**.
 | `tools/comprobar.mjs` | Pasa todas las comprobaciones a la vez. Es lo que ejecuta GitHub |
 | `tools/datos/` | `validar-datos.js`, `contrastar-wowhead.mjs` y `objetos.mjs` |
 | `tools/pruebas/` | `repaso-navegador.mjs`, `pruebas-funciones.mjs` y `navegador.mjs` |
+| `tools/versiones.mjs` | Pone `?v=…` a los archivos que cargan las páginas |
 | `tools/publicar.mjs` | Prepara la web para una dirección |
 
 **Las páginas HTML y `sw.js` se quedan en la raíz a propósito.** Las direcciones que la gente ya ha compartido (`talentos.html?clase=…`) no deben cambiar, y un *service worker* solo controla las páginas de su carpeta y de las de debajo. Si mueves un archivo, actualiza sus `<script>`, `FILES` de `sw.js`, las herramientas de `tools/` y este documento, y pasa las comprobaciones.
@@ -311,6 +313,7 @@ La barra (clase, rama, facción, raza, nivel) **tiene que caber en una sola fila
 | Sin pie de página | Lo pidió el usuario. La privacidad y el aviso legal están en «Ayuda» |
 | Buscador, enlace, progreso y ayuda van en la línea de novedades (`.subbar`) | En el menú y en la barra de personaje no cabe nada más |
 | El *service worker* va primero a la red y con `cache: "no-cache"` | Sin eso, la caché del navegador mezclaba páginas nuevas con scripts antiguos al actualizar la web, y la página salía vacía |
+| Cada archivo se carga con su versión (`?v=…`, sacada de su contenido) | GitHub Pages deja guardar los archivos diez minutos. Quien entraba justo después de publicar mezclaba la página nueva con estilos antiguos y se veía rota |
 | Bocadillo con Wowhead primero y catálogo guardado después | Lo pidió el usuario |
 | Cada cosa del juego enlaza a su página de Wowhead: objetos, habilidades, talentos clave, zonas, mazmorras, bandas, mascotas e instructores | Lo pidió el usuario: que se vea de dónde sale el dato |
 | Objetos con su identificador; lo demás, al buscador; los PNJ, al filtro por nombre | La guía solo guarda el identificador de los objetos. El buscador de Wowhead no encuentra nombres con apóstrofo (Ug'thok), y el español no encuentra los nombres en inglés |

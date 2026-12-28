@@ -136,6 +136,7 @@ En Profesiones, además, `#alquimia` (o cualquier otra), `#elegir`, `#acampada` 
 │       └── objetos.js        Identificadores y fichas de respaldo de los objetos (generado)
 ├── tools/
 │   ├── comprobar.mjs         Pasa todas las comprobaciones a la vez
+│   ├── versiones.mjs         Pone la versión de cada archivo en las páginas (?v=…); ejecútalo tras cambiar css/ o js/
 │   ├── datos/                validar-datos.js (coherencia de los datos), contrastar-wowhead.mjs (nombres y calidades) y objetos.mjs (genera js/data/objetos.js)
 │   ├── pruebas/              repaso-navegador.mjs, pruebas-funciones.mjs y navegador.mjs (servidor y Chrome sin ventana que usan los dos primeros)
 │   └── publicar.mjs          Prepara la web para una dirección: canonical, sitemap y robots

@@ -59,11 +59,13 @@
     if (!WF.profs) need.push("js/data/profesiones/professions.js");
     if (!WF.pets) need.push("js/data/cazador-paladin/pets.js");
     if (!WF.legacy) need.push("js/data/mundo/legado.js");
+    /* La misma versión que lleva este archivo: así no llegan datos antiguos guardados por el navegador. */
+    var me = document.querySelector('script[src*="js/core/ui.js"]').getAttribute("src").split("?")[1];
     var left = need.length;
     if (!left) return;
     need.forEach(function (src) {
       var s = document.createElement("script");
-      s.src = src;
+      s.src = src + (me ? "?" + me : "");
       s.onload = s.onerror = function () { if (--left === 0) done(); };
       document.head.appendChild(s);
     });

@@ -1,7 +1,7 @@
 /*
  * Todas las comprobaciones de una vez, las lentas en paralelo. Uso, desde la carpeta del proyecto:
  *   node tools/comprobar.mjs
- * Pasa la sintaxis de cada archivo JS, validar-datos.js, repaso-navegador.mjs y pruebas-funciones.mjs (en tres partes).
+ * Pasa la sintaxis de cada archivo JS, versiones.mjs, validar-datos.js, repaso-navegador.mjs y pruebas-funciones.mjs (en tres partes).
  * De lo que va bien enseña solo el resumen; de lo que falla, la salida entera. Sale con código 1 si algo falla.
  */
 import fs from "node:fs";
@@ -33,6 +33,7 @@ async function syntax() {
 
 const jobs = [
   ["Sintaxis", syntax],
+  ["Versiones", () => run(["tools/versiones.mjs", "--comprobar"])],
   ["Datos", () => run(["tools/datos/validar-datos.js"])],
   ["Páginas", () => run(["tools/pruebas/repaso-navegador.mjs"])],
   /* Cada parte levanta su propio servidor y su propio navegador: no se estorban. */

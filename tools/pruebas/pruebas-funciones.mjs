@@ -590,6 +590,31 @@ test("Publicar: direcciones en las páginas, sitemap y repetible", async () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("Tras publicar: con los archivos antiguos guardados, la página nueva no se mezcla", async p => {
+  const css = fs.readFileSync(path.join(ROOT, "css/styles.css"), "utf8"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "bitacora-version-"));
+  try {
+    /* Sin service worker: es quien entra por primera vez o recarga a fondo. */
+    await p.send("Network.setBypassServiceWorker", { bypass: true });
+    web.http.cache = true;
+    web.override["css/styles.css"] = css + "\n:root { --prueba: antigua; }";
+    await p.goto("index.html" + MAGO);
+    for (const f of ["css", "js"]) fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, "talentos.html"), path.join(dir, "talentos.html"));
+    const nueva = css + "\n:root { --prueba: nueva; }";
+    fs.writeFileSync(path.join(dir, "css/styles.css"), nueva);
+    execFileSync(process.execPath, [path.join(ROOT, "tools/versiones.mjs")], { env: { ...process.env, RAIZ: dir }, stdio: "pipe" });
+    web.override["css/styles.css"] = nueva;
+    web.override["talentos.html"] = fs.readFileSync(path.join(dir, "talentos.html"), "utf8");
+    await p.goto("talentos.html" + MAGO + "#legado");
+    assert.equal(await p.eval(`getComputedStyle(document.documentElement).getPropertyValue("--prueba").trim()`), "nueva");
+    noErrors(p);
+  } finally {
+    web.http.cache = false;
+    delete web.override["css/styles.css"]; delete web.override["talentos.html"];
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 /* La última: apaga el servidor. */
 test("Sin conexión: las 9 páginas abren, y con red manda la versión nueva", async p => {
   web.http.cache = true;      // como GitHub Pages: diez minutos de caché
